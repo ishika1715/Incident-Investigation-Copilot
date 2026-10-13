@@ -1,0 +1,8 @@
+[
+  {"timestamp": "2026-10-07T08:12:00Z", "event_type": "user_report", "severity": "low",
+   "message": "User report: login took about 20 seconds from the office network", "event_id": "SUP-6001"},
+  {"timestamp": "2026-10-07T08:25:00Z", "event_type": "user_report", "severity": "low",
+   "message": "User report: login spinner hangs, then works on retry", "event_id": "SUP-6004"},
+  {"timestamp": "2026-10-07T08:28:00Z", "service": "auth-service", "event_type": "metric", "severity": "info",
+   "message": "Login p95 latency 410 ms (within normal range)", "attributes": {"p95_ms": 410}}
+]

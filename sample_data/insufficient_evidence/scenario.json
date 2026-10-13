@@ -1,0 +1,11 @@
+{
+  "incident": {
+    "title": "Intermittent slow logins reported by some users",
+    "summary": "A few users report that login sometimes takes 15-20 seconds. Not reproduced; no alerts fired.",
+    "severity": "sev3",
+    "status": "investigating",
+    "primary_service": "auth-service",
+    "detected_at": "2026-10-07T08:30:00Z"
+  },
+  "evidence": [{ "file": "events.json" }]
+}

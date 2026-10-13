@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "error",
+    # Starlette >=1.7 prefers the `httpx2` fork for TestClient; `httpx` (the project's chosen
+    # client) still works. Only this exact message is ignored; every other warning fails the run.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated:starlette.exceptions.StarletteDeprecationWarning",
+]

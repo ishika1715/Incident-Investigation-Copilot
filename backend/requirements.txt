@@ -1,0 +1,8 @@
+# Runtime dependencies (pinned, verified with Python 3.12 on 2026-10-12)
+fastapi==0.143.0
+uvicorn==0.54.0
+pydantic==2.14.1
+pydantic-settings==2.15.0
+SQLAlchemy==2.1.4
+# IANA timezone data for zoneinfo on Windows (macOS/Linux use the system database)
+tzdata==2026.5; sys_platform == "win32"

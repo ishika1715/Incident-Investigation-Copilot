@@ -1,0 +1,16 @@
+timestamp,service,event_type,severity,message,correlation_id,event_id,version,error_rate_pct,region
+2026-10-03 15:50:00,orders-service,metric,INFO,5xx error rate 0.3%,,,2.13.4,0.3,ap-south-1
+2026-10-03 16:00:00,orders-service,deploy,info,Deploy started: orders-service v2.14.0 (canary 10%),,DEP-1182,2.14.0,,ap-south-1
+2026-10-03 16:03:10,orders-service,deploy,info,Canary promoted to 100%: orders-service v2.14.0,,DEP-1183,2.14.0,,ap-south-1
+2026-10-03 16:04:02,orders-service,log,ERR,"NullPointerException in DiscountCalculator.apply (promo_code=null)",ord-a11,,2.14.0,,ap-south-1
+2026-10-03 16:04:05,api-gateway,log,ERR,502 from orders-service for POST /orders,ord-a11,,,,ap-south-1
+2026-10-03 16:06:00,orders-service,metric,Warning,5xx error rate 4.8%,,,2.14.0,4.8,ap-south-1
+2026-10-03 16:08:00,orders-service,log,ERR,"NullPointerException in DiscountCalculator.apply (promo_code=null)",ord-b27,,2.14.0,,ap-south-1
+2026-10-03 16:08:01,api-gateway,log,ERR,502 from orders-service for POST /orders,ord-b27,,,,ap-south-1
+2026-10-03 16:09:00,orders-service,metric,error,5xx error rate 12.6%,,,2.14.0,12.6,ap-south-1
+2026-10-03 16:10:00,orders-service,alert,CRITICAL,ALERT OrdersHigh5xx: 5xx rate 12.6% > 2% for 3m,,ALRT-3307,2.14.0,12.6,ap-south-1
+2026-10-03 16:12:00,inventory-service,metric,info,"Healthy: 5xx error rate 0.1%, p99 95 ms",,,,0.1,ap-south-1
+2026-10-03 16:17:00,orders-service,rollback,Warning,Rollback started: orders-service v2.14.0 -> v2.13.4,,DEP-1184,2.13.4,,ap-south-1
+2026-10-03 16:20:30,orders-service,rollback,info,Rollback complete: v2.13.4 serving 100% of traffic,,DEP-1185,2.13.4,,ap-south-1
+2026-10-03 16:23:00,orders-service,metric,INFO,5xx error rate 0.4%,,,2.13.4,0.4,ap-south-1
+2026-10-03 16:25:00,orders-service,alert,ok,RESOLVED OrdersHigh5xx,,ALRT-3307-R,2.13.4,0.4,ap-south-1

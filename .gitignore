@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Local configuration and data (never commit)
+.env
+.env.*
+!.env.example
+backend/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Node (frontend, later stages)
+node_modules/
+dist/
+
+# Build outputs
+*.zip
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
