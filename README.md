@@ -18,7 +18,7 @@ deterministic and rule-based; the application uses **no AI services, LLMs, or em
 
 ## Prerequisites
 
-- Python **3.12** (3.11+ works; developed and tested with 3.12.3)
+- Python **3.12** (the current project environment uses Python 3.12.3; clean-install and cross-version reproducibility have not been verified)
 - macOS/Linux shell (Windows: use `.venv\Scripts\activate` instead of `source`)
 
 No database server is needed. SQLite is part of Python.
@@ -61,13 +61,19 @@ Load the four fictional sample incidents (and run the investigation engine on ea
 
 ```bash
 python -m app.seed            # refuses if incidents already exist
-python -m app.seed --reset    # drop all tables and reseed
+python -m app.seed --reset    # DESTRUCTIVE: drop all tables and reseed
 ```
 
-To start from an empty database, stop the server and delete `backend/data/`.
+**Data-loss warning:** `python -m app.seed --reset` drops every application table before reseeding
+and destroys existing local incidents, evidence, analyses, and reports. It is not a harmless
+upgrade command. Deleting `backend/data/` also permanently removes the local SQLite database.
 
-> **Upgrading from an earlier stage:** the schema changed and there are no migrations yet. Delete
-> `backend/data/` (or run `python -m app.seed --reset`) once.
+The application does not automatically migrate incompatible legacy database constraints. In
+particular, a database whose `analysis_runs.outcome` CHECK constraint does not allow
+`inconclusive` fails fast at startup with an actionable compatibility error; the application
+does not rewrite that database. Keep a backup before any deliberate data replacement. A fresh
+database can be selected through `IIC_DATABASE_URL`; moving existing data requires a separately
+planned migration or export/import procedure.
 
 ## Test
 
@@ -78,7 +84,9 @@ pytest
 ```
 
 Tests use a fresh temporary SQLite file each time, ignore `backend/.env`, and treat any warning as
-an error.
+an error. If the execution environment's default temporary directory is not writable, run the
+command as `TMPDIR=/tmp pytest`; this is an environment-specific workaround, not a universal
+requirement.
 
 ## Configuration
 

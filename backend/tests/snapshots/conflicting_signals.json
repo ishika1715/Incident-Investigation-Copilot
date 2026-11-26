@@ -1,0 +1,1025 @@
+{
+  "engine_version": "1.2.0",
+  "result": {
+    "call_edges": [
+      {
+        "basis": "trace_order",
+        "callee": "search-api",
+        "caller": "mobile-bff",
+        "event_ids": [
+          3,
+          4,
+          8,
+          9,
+          14,
+          15
+        ]
+      },
+      {
+        "basis": "message_mention",
+        "callee": "search-index",
+        "caller": "search-api",
+        "event_ids": [
+          3,
+          8,
+          14
+        ]
+      }
+    ],
+    "caveats": [
+      "Observations restate imported evidence. Hypotheses are inferences produced by documented rules and must be verified by an engineer; the engine never confirms a root cause.",
+      "Events that merely happen close together in time are treated as correlation, never as proof of causation."
+    ],
+    "correlations": [
+      {
+        "basis": [
+          "explicit_id"
+        ],
+        "caveat": null,
+        "description": "Request srch-1 links 3 events across mobile-bff, search-api.",
+        "end": "2026-10-09T09:02:03Z",
+        "event_ids": [
+          3,
+          4,
+          5
+        ],
+        "id": "trace:srch-1",
+        "kind": "trace",
+        "services": [
+          "mobile-bff",
+          "search-api"
+        ],
+        "start": "2026-10-09T09:02:00Z"
+      },
+      {
+        "basis": [
+          "explicit_id"
+        ],
+        "caveat": null,
+        "description": "Request srch-2 links 3 events across mobile-bff, search-api.",
+        "end": "2026-10-09T09:08:00Z",
+        "event_ids": [
+          8,
+          9,
+          11
+        ],
+        "id": "trace:srch-2",
+        "kind": "trace",
+        "services": [
+          "mobile-bff",
+          "search-api"
+        ],
+        "start": "2026-10-09T09:04:58Z"
+      },
+      {
+        "basis": [
+          "explicit_id"
+        ],
+        "caveat": null,
+        "description": "Request srch-4 links 2 events across mobile-bff, search-api.",
+        "end": "2026-10-09T09:26:00Z",
+        "event_ids": [
+          14,
+          15
+        ],
+        "id": "trace:srch-4",
+        "kind": "trace",
+        "services": [
+          "mobile-bff",
+          "search-api"
+        ],
+        "start": "2026-10-09T09:24:00Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "event_type",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "4 warning-or-higher log events from mobile-bff with no gap over 5 minutes.",
+        "end": "2026-10-09T09:08:00Z",
+        "event_ids": [
+          4,
+          5,
+          9,
+          11
+        ],
+        "id": "burst:mobile-bff:log:1",
+        "kind": "service_burst",
+        "services": [
+          "mobile-bff"
+        ],
+        "start": "2026-10-09T09:02:01Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "event_type",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "2 warning-or-higher log events from search-api with no gap over 5 minutes.",
+        "end": "2026-10-09T09:04:58Z",
+        "event_ids": [
+          3,
+          8
+        ],
+        "id": "burst:search-api:log:2",
+        "kind": "service_burst",
+        "services": [
+          "search-api"
+        ],
+        "start": "2026-10-09T09:02:00Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "5 warning-or-higher events on search-api within 30 minutes after change DEP-2001.",
+        "end": "2026-10-09T09:24:00Z",
+        "event_ids": [
+          2,
+          3,
+          7,
+          8,
+          12,
+          14
+        ],
+        "id": "change:2",
+        "kind": "change_window",
+        "services": [
+          "search-api"
+        ],
+        "start": "2026-10-09T08:55:00Z"
+      }
+    ],
+    "engine_version": "1.2.0",
+    "event_count": 17,
+    "evidence_digest": "7a72bae7b8aab31fadacff7dbf44d33238afa5794cb04c0e428aa43aa065781b",
+    "hypotheses": [
+      {
+        "confidence": 0.8,
+        "contradicting_event_ids": [],
+        "contradiction_points": 10,
+        "correlation_only": false,
+        "correlational_points": 0,
+        "corroborating_points": 90,
+        "evidence_links": [
+          {
+            "event_id": 3,
+            "rationale": "retries_traced_to_target_failures (+10): Retried requests share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 0.4
+          },
+          {
+            "event_id": 4,
+            "rationale": "retry_volume (+20): Up to 4 retries against search-api within 10 minutes. | multiple_clients_retrying (+15): 2 client services were retrying at the same time (mobile-bff, web-frontend). | retries_traced_to_target_failures (+10): Retried requests share trace ids with failing search-api events. | retries_started_after_failures (-10): Retries began at 2026-10-09T09:02:01Z, after the first failure at 2026-10-09T08:40:00Z: they amplified the incident rather than starting it.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 5,
+            "rationale": "retry_volume (+20): Up to 4 retries against search-api within 10 minutes. | multiple_clients_retrying (+15): 2 client services were retrying at the same time (mobile-bff, web-frontend). | retries_traced_to_target_failures (+10): Retried requests share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 7,
+            "rationale": "target_load_increased (+20): search-api reported increased request load during the retries.",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 8,
+            "rationale": "retries_traced_to_target_failures (+10): Retried requests share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 0.4
+          },
+          {
+            "event_id": 9,
+            "rationale": "retry_volume (+20): Up to 4 retries against search-api within 10 minutes. | multiple_clients_retrying (+15): 2 client services were retrying at the same time (mobile-bff, web-frontend). | retries_traced_to_target_failures (+10): Retried requests share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 10,
+            "rationale": "multiple_clients_retrying (+15): 2 client services were retrying at the same time (mobile-bff, web-frontend).",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 11,
+            "rationale": "retry_volume (+20): Up to 4 retries against search-api within 10 minutes. | multiple_clients_retrying (+15): 2 client services were retrying at the same time (mobile-bff, web-frontend). | retries_traced_to_target_failures (+10): Retried requests share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 14,
+            "rationale": "retries_traced_to_target_failures (+10): Retried requests share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 0.4
+          },
+          {
+            "event_id": 15,
+            "rationale": "retry_volume (+20): Up to 4 retries against search-api within 10 minutes. | multiple_clients_retrying (+15): 2 client services were retrying at the same time (mobile-bff, web-frontend). | retries_traced_to_target_failures (+10): Retried requests share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 16,
+            "rationale": "recovery_after_retry_reduction (+25): After retry settings were reduced (FLAG-77), search-api recovered with no further errors.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 17,
+            "rationale": "recovery_after_retry_reduction (+25): After retry settings were reduced (FLAG-77), search-api recovered with no further errors.",
+            "relation": "supports",
+            "weight": 1.0
+          }
+        ],
+        "factors": [
+          {
+            "basis": "direct_observation",
+            "code": "retry_volume",
+            "event_ids": [
+              4,
+              5,
+              9,
+              11,
+              15
+            ],
+            "explanation": "Up to 4 retries against search-api within 10 minutes.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "multiple_clients_retrying",
+            "event_ids": [
+              4,
+              5,
+              9,
+              10,
+              11,
+              15
+            ],
+            "explanation": "2 client services were retrying at the same time (mobile-bff, web-frontend).",
+            "points": 15,
+            "relation": "supports"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "target_load_increased",
+            "event_ids": [
+              7
+            ],
+            "explanation": "search-api reported increased request load during the retries.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "retries_traced_to_target_failures",
+            "event_ids": [
+              4,
+              5,
+              9,
+              11,
+              15,
+              3,
+              8,
+              14
+            ],
+            "explanation": "Retried requests share trace ids with failing search-api events.",
+            "points": 10,
+            "relation": "supports"
+          },
+          {
+            "basis": "intervention",
+            "code": "recovery_after_retry_reduction",
+            "event_ids": [
+              16,
+              17
+            ],
+            "explanation": "After retry settings were reduced (FLAG-77), search-api recovered with no further errors.",
+            "points": 25,
+            "relation": "supports"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "retries_started_after_failures",
+            "event_ids": [
+              4
+            ],
+            "explanation": "Retries began at 2026-10-09T09:02:01Z, after the first failure at 2026-10-09T08:40:00Z: they amplified the incident rather than starting it.",
+            "points": -10,
+            "relation": "contradicts"
+          }
+        ],
+        "key": "retry_amplification:search-api",
+        "notes": [],
+        "rank": 1,
+        "related_hypotheses": [],
+        "rule_id": "retry_amplification",
+        "score": 80,
+        "statement": "Retries from mobile-bff multiplied traffic to search-api, keeping it overloaded and prolonging the failure.",
+        "status": "supported",
+        "subject": "search-api",
+        "suggested_checks": [
+          "Inspect retry policies (attempts, backoff, jitter, retry budget) in mobile-bff, web-frontend.",
+          "Compare request rate to search-api against its normal baseline during the incident.",
+          "Consider a circuit breaker or retry budget in front of search-api."
+        ],
+        "support_points": 90,
+        "supporting_event_ids": [
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          14,
+          15,
+          16,
+          17
+        ],
+        "title": "Retry amplification against search-api"
+      },
+      {
+        "confidence": 0.2,
+        "contradicting_event_ids": [
+          6
+        ],
+        "contradiction_points": 25,
+        "correlation_only": false,
+        "correlational_points": 0,
+        "corroborating_points": 45,
+        "evidence_links": [
+          {
+            "event_id": 3,
+            "rationale": "timeouts_name_dependency (+20): 3 timeout events from search-api name search-index (or its database wording) as the slow party. | repeated_timeouts (+10): Timeouts repeated 3 times, not a single blip. | user_requests_fail_on_dependency (+15): Traced requests show the timeout on search-index together with failures in other services.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 4,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on search-index together with failures in other services.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 5,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on search-index together with failures in other services.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 6,
+            "rationale": "dependency_reports_healthy (-25): search-index reported healthy/normal status while callers were timing out on it.",
+            "relation": "contradicts",
+            "weight": 1.0
+          },
+          {
+            "event_id": 8,
+            "rationale": "timeouts_name_dependency (+20): 3 timeout events from search-api name search-index (or its database wording) as the slow party. | repeated_timeouts (+10): Timeouts repeated 3 times, not a single blip. | user_requests_fail_on_dependency (+15): Traced requests show the timeout on search-index together with failures in other services.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 9,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on search-index together with failures in other services.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 11,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on search-index together with failures in other services.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 14,
+            "rationale": "timeouts_name_dependency (+20): 3 timeout events from search-api name search-index (or its database wording) as the slow party. | repeated_timeouts (+10): Timeouts repeated 3 times, not a single blip. | user_requests_fail_on_dependency (+15): Traced requests show the timeout on search-index together with failures in other services.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 15,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on search-index together with failures in other services.",
+            "relation": "supports",
+            "weight": 0.6
+          }
+        ],
+        "factors": [
+          {
+            "basis": "explicit_link",
+            "code": "timeouts_name_dependency",
+            "event_ids": [
+              3,
+              8,
+              14
+            ],
+            "explanation": "3 timeout events from search-api name search-index (or its database wording) as the slow party.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "repeated_timeouts",
+            "event_ids": [
+              3,
+              8,
+              14
+            ],
+            "explanation": "Timeouts repeated 3 times, not a single blip.",
+            "points": 10,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "user_requests_fail_on_dependency",
+            "event_ids": [
+              3,
+              4,
+              5,
+              8,
+              9,
+              11,
+              14,
+              15
+            ],
+            "explanation": "Traced requests show the timeout on search-index together with failures in other services.",
+            "points": 15,
+            "relation": "supports"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "dependency_reports_healthy",
+            "event_ids": [
+              6
+            ],
+            "explanation": "search-index reported healthy/normal status while callers were timing out on it.",
+            "points": -25,
+            "relation": "contradicts"
+          }
+        ],
+        "key": "dependency_timeout:search-index",
+        "notes": [],
+        "rank": 2,
+        "related_hypotheses": [],
+        "rule_id": "dependency_timeout",
+        "score": 20,
+        "statement": "search-index became slow or unavailable, so calls from search-api timed out and failed.",
+        "status": "proposed",
+        "subject": "search-index",
+        "suggested_checks": [
+          "Check search-index saturation (connections in use, CPU, locks, slow queries) between 2026-10-09T08:57:00Z and 2026-10-09T09:29:00Z.",
+          "Review timeout and connection-pool settings in search-api.",
+          "Look for changes to search-index or its configuration shortly before 2026-10-09T09:02:00Z."
+        ],
+        "support_points": 45,
+        "supporting_event_ids": [
+          3,
+          4,
+          5,
+          8,
+          9,
+          11,
+          14,
+          15
+        ],
+        "title": "Dependency timeouts: search-index slow or unavailable to search-api"
+      },
+      {
+        "confidence": 0.1,
+        "contradicting_event_ids": [
+          1,
+          13,
+          14
+        ],
+        "contradiction_points": 45,
+        "correlation_only": false,
+        "correlational_points": 20,
+        "corroborating_points": 35,
+        "evidence_links": [
+          {
+            "event_id": 1,
+            "rationale": "errors_before_change (-20): search-api already logged 1 error events in the 30 minutes before the change, so the problem may predate it.",
+            "relation": "contradicts",
+            "weight": 0.8
+          },
+          {
+            "event_id": 3,
+            "rationale": "errors_increase_after_change (+20): 4 error events on search-api over 30.00 min after the change (0.13/min) vs 1 over the 30.00 min before (0.03/min). | errors_tagged_with_new_version (+20): 2 error events are tagged with the deployed version 5.2.0.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 4,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in mobile-bff share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 5,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in mobile-bff share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 8,
+            "rationale": "errors_increase_after_change (+20): 4 error events on search-api over 30.00 min after the change (0.13/min) vs 1 over the 30.00 min before (0.03/min). | errors_tagged_with_new_version (+20): 2 error events are tagged with the deployed version 5.2.0.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 9,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in mobile-bff share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 11,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in mobile-bff share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 12,
+            "rationale": "errors_increase_after_change (+20): 4 error events on search-api over 30.00 min after the change (0.13/min) vs 1 over the 30.00 min before (0.03/min).",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 13,
+            "rationale": "errors_persist_after_rollback (-25): 1 error events on search-api continued after the rollback/revert at 2026-10-09T09:20:00Z.",
+            "relation": "contradicts",
+            "weight": 1.0
+          },
+          {
+            "event_id": 14,
+            "rationale": "errors_increase_after_change (+20): 4 error events on search-api over 30.00 min after the change (0.13/min) vs 1 over the 30.00 min before (0.03/min). | errors_persist_after_rollback (-25): 1 error events on search-api continued after the rollback/revert at 2026-10-09T09:20:00Z.",
+            "relation": "contradicts",
+            "weight": 0.2
+          },
+          {
+            "event_id": 15,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in mobile-bff share trace ids with failing search-api events.",
+            "relation": "supports",
+            "weight": 0.6
+          }
+        ],
+        "factors": [
+          {
+            "basis": "service_identity",
+            "code": "errors_increase_after_change",
+            "event_ids": [
+              3,
+              8,
+              12,
+              14
+            ],
+            "explanation": "4 error events on search-api over 30.00 min after the change (0.13/min) vs 1 over the 30.00 min before (0.03/min).",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "errors_tagged_with_new_version",
+            "event_ids": [
+              3,
+              8
+            ],
+            "explanation": "2 error events are tagged with the deployed version 5.2.0.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "caller_failures_traced_to_service",
+            "event_ids": [
+              4,
+              5,
+              9,
+              11,
+              15
+            ],
+            "explanation": "Requests that failed in mobile-bff share trace ids with failing search-api events.",
+            "points": 15,
+            "relation": "supports"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "errors_before_change",
+            "event_ids": [
+              1
+            ],
+            "explanation": "search-api already logged 1 error events in the 30 minutes before the change, so the problem may predate it.",
+            "points": -20,
+            "relation": "contradicts"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "errors_persist_after_rollback",
+            "event_ids": [
+              13,
+              14
+            ],
+            "explanation": "1 error events on search-api continued after the rollback/revert at 2026-10-09T09:20:00Z.",
+            "points": -25,
+            "relation": "contradicts"
+          }
+        ],
+        "key": "deployment_regression:search-api:2",
+        "notes": [],
+        "rank": 3,
+        "related_hypotheses": [],
+        "rule_id": "deployment_regression",
+        "score": 10,
+        "statement": "The deployment DEP-2001 applied to search-api at 2026-10-09T08:55:00Z introduced a fault that produced the observed failures.",
+        "status": "proposed",
+        "subject": "search-api",
+        "suggested_checks": [
+          "Compare search-api error rate and latency for 30 minutes before and after DEP-2001, split by version or instance.",
+          "Review the diff of DEP-2001 (version 5.2.0) for changes on the failing code paths.",
+          "Check whether the failures are confined to instances or requests that run the changed code/configuration."
+        ],
+        "support_points": 55,
+        "supporting_event_ids": [
+          3,
+          4,
+          5,
+          8,
+          9,
+          11,
+          12,
+          15
+        ],
+        "title": "Regression introduced by deployment DEP-2001 on search-api"
+      }
+    ],
+    "incident": {
+      "detected_at": "2026-10-09T09:15:00Z",
+      "id": 1,
+      "onset_at": "2026-10-09T08:40:00Z",
+      "onset_window_start": "2026-10-09T07:15:00Z",
+      "primary_service": "search-api",
+      "reference": "INC-0001",
+      "severity": "sev2",
+      "title": "Search requests slow and failing"
+    },
+    "inconclusive": null,
+    "insufficient_evidence": null,
+    "markdown": "# Investigation report: INC-0001 Search requests slow and failing\n\n- Severity: sev2 | Detected: 2026-10-09T09:15:00Z | Primary service: search-api\n- Outcome: **hypotheses ranked**\n- Engine 1.2.0, evidence digest `7a72bae7b8aa…` (17 events)\n\n## Summary\n\nINC-0001: leading hypothesis (not confirmed) is 'Retry amplification against search-api' with score 80/100 (supported).\n\n> Observations restate imported evidence. Hypotheses are inferences produced by documented rules and must be verified by an engineer; the engine never confirms a root cause.\n> Events that merely happen close together in time are treated as correlation, never as proof of causation.\n\n## Observations (from evidence)\n\n- 17 events from 4 services between 2026-10-09T08:40:00Z and 2026-10-09T09:34:00Z; the incident was detected at 2026-10-09T09:15:00Z.\n- mobile-bff reported 5 warning-or-higher events (1 error, 4 warning) between 2026-10-09T09:02:01Z and 2026-10-09T09:26:00Z. (#4, #5, #9, #11, #15)\n- search-api reported 6 warning-or-higher events (1 critical, 4 error, 1 warning) between 2026-10-09T08:40:00Z and 2026-10-09T09:24:00Z. (#1, #3, #7, #8, #12, #14)\n- web-frontend reported 1 warning-or-higher event (1 warning) between 2026-10-09T09:05:30Z and 2026-10-09T09:05:30Z. (#10)\n- Deployment DEP-2001 on search-api at 2026-10-09T08:55:00Z (before detection): Deploy search-api v5.2.0 to 100% (#2)\n- Deployment DEP-2002 on search-api at 2026-10-09T09:20:00Z (after detection): Rollback search-api v5.2.0 -> v5.1.9 (#13)\n- Config change FLAG-77 on mobile-bff at 2026-10-09T09:30:00Z (after detection): Feature flag search_retry_max lowered 5 -> 1 (#16)\n- Alert on search-api at 2026-10-09T09:10:00Z: ALERT SearchApiLatency: p99 > 3 s for 5m (#12)\n- search-api logged 3 timeout events. (#3, #8, #14)\n- mobile-bff logged 5 retry events. (#4, #5, #9, #11, #15)\n- web-frontend logged 1 retry event. (#10)\n- search-index reported normal/healthy status at 2026-10-09T09:03:00Z: search-index healthy: p99 38 ms, CPU 31% (#6)\n- Request srch-1 links 3 events across mobile-bff, search-api. (#3, #4, #5)\n- Request srch-2 links 3 events across mobile-bff, search-api. (#8, #9, #11)\n- Request srch-4 links 2 events across mobile-bff, search-api. (#14, #15)\n\n## Hypotheses (inferred, ranked)\n\n### 1. Retry amplification against search-api\n\nRetries from mobile-bff multiplied traffic to search-api, keeping it overloaded and prolonging the failure.\n\nScore **80/100** (confidence 0.80, status `supported`): +90 support (0 correlational, 90 corroborating), -10 contradicting.\n\n| Factor | Points | Basis | Explanation | Evidence |\n|---|---:|---|---|---|\n| retry_volume | +20 | direct_observation | Up to 4 retries against search-api within 10 minutes. | (#4, #5, #9, #11, #15) |\n| multiple_clients_retrying | +15 | direct_observation | 2 client services were retrying at the same time (mobile-bff, web-frontend). | (#4, #5, #9, #10, #11, #15) |\n| target_load_increased | +20 | direct_observation | search-api reported increased request load during the retries. | (#7) |\n| retries_traced_to_target_failures | +10 | explicit_link | Retried requests share trace ids with failing search-api events. | (#4, #5, #9, #11, #15, #3, #8, #14) |\n| recovery_after_retry_reduction | +25 | intervention | After retry settings were reduced (FLAG-77), search-api recovered with no further errors. | (#16, #17) |\n| retries_started_after_failures | -10 | direct_observation | Retries began at 2026-10-09T09:02:01Z, after the first failure at 2026-10-09T08:40:00Z: they amplified the incident rather than starting it. | (#4) |\n\n\n### 2. Dependency timeouts: search-index slow or unavailable to search-api\n\nsearch-index became slow or unavailable, so calls from search-api timed out and failed.\n\nScore **20/100** (confidence 0.20, status `proposed`): +45 support (0 correlational, 45 corroborating), -25 contradicting.\n\n| Factor | Points | Basis | Explanation | Evidence |\n|---|---:|---|---|---|\n| timeouts_name_dependency | +20 | explicit_link | 3 timeout events from search-api name search-index (or its database wording) as the slow party. | (#3, #8, #14) |\n| repeated_timeouts | +10 | explicit_link | Timeouts repeated 3 times, not a single blip. | (#3, #8, #14) |\n| user_requests_fail_on_dependency | +15 | explicit_link | Traced requests show the timeout on search-index together with failures in other services. | (#3, #4, #5, #8, #9, #11, #14, #15) |\n| dependency_reports_healthy | -25 | direct_observation | search-index reported healthy/normal status while callers were timing out on it. | (#6) |\n\n\n### 3. Regression introduced by deployment DEP-2001 on search-api\n\nThe deployment DEP-2001 applied to search-api at 2026-10-09T08:55:00Z introduced a fault that produced the observed failures.\n\nScore **10/100** (confidence 0.10, status `proposed`): +55 support (20 correlational, 35 corroborating), -45 contradicting.\n\n| Factor | Points | Basis | Explanation | Evidence |\n|---|---:|---|---|---|\n| errors_increase_after_change | +20 | service_identity | 4 error events on search-api over 30.00 min after the change (0.13/min) vs 1 over the 30.00 min before (0.03/min). | (#3, #8, #12, #14) |\n| errors_tagged_with_new_version | +20 | explicit_link | 2 error events are tagged with the deployed version 5.2.0. | (#3, #8) |\n| caller_failures_traced_to_service | +15 | explicit_link | Requests that failed in mobile-bff share trace ids with failing search-api events. | (#4, #5, #9, #11, #15) |\n| errors_before_change | -20 | direct_observation | search-api already logged 1 error events in the 30 minutes before the change, so the problem may predate it. | (#1) |\n| errors_persist_after_rollback | -25 | direct_observation | 1 error events on search-api continued after the rollback/revert at 2026-10-09T09:20:00Z. | (#13, #14) |\n\n\n## Missing information\n\n- A baseline: metrics or logs from before the incident began.\n\n## Suggested diagnostic checks\n\n1. Inspect retry policies (attempts, backoff, jitter, retry budget) in mobile-bff, web-frontend.\n2. Compare request rate to search-api against its normal baseline during the incident.\n3. Consider a circuit breaker or retry budget in front of search-api.\n\n## Correlations\n\n- `trace:srch-1`: Request srch-1 links 3 events across mobile-bff, search-api.\n- `trace:srch-2`: Request srch-2 links 3 events across mobile-bff, search-api.\n- `trace:srch-4`: Request srch-4 links 2 events across mobile-bff, search-api.\n- `burst:mobile-bff:log:1`: 4 warning-or-higher log events from mobile-bff with no gap over 5 minutes. _Grouped by time only; co-occurrence does not show that one event caused another._\n- `burst:search-api:log:2`: 2 warning-or-higher log events from search-api with no gap over 5 minutes. _Grouped by time only; co-occurrence does not show that one event caused another._\n- `change:2`: 5 warning-or-higher events on search-api within 30 minutes after change DEP-2001. _Grouped by time only; co-occurrence does not show that one event caused another._\n\n## Timeline\n\n| Time (UTC) | Δ detection | Marker | Service | Severity | Message |\n|---|---:|---|---|---|---|\n| 2026-10-09T08:40:00Z | -0:35:00 | problem | search-api | error | HTTP 500 on /search: index shard 7 unavailable (#1) |\n| 2026-10-09T08:55:00Z | -0:20:00 | change | search-api | info | Deploy search-api v5.2.0 to 100% (#2) |\n| 2026-10-09T09:02:00Z | -0:13:00 | problem | search-api | error | Timeout calling search-index after 2000 ms (#3) |\n| 2026-10-09T09:02:01Z | -0:12:59 | problem | mobile-bff | warning | Retrying GET /search (attempt 2/5) (#4) |\n| 2026-10-09T09:02:03Z | -0:12:57 | problem | mobile-bff | warning | Retrying GET /search (attempt 3/5) (#5) |\n| 2026-10-09T09:03:00Z | -0:12:00 | info | search-index | info | search-index healthy: p99 38 ms, CPU 31% (#6) |\n| 2026-10-09T09:04:00Z | -0:11:00 | problem | search-api | warning | Request rate 4.2x baseline (8,400 rps) (#7) |\n| 2026-10-09T09:04:58Z | -0:10:02 | problem | search-api | error | Timeout calling search-index after 2000 ms (#8) |\n| 2026-10-09T09:05:00Z | -0:10:00 | problem | mobile-bff | warning | Retrying GET /search (attempt 4/5) (#9) |\n| 2026-10-09T09:05:30Z | -0:09:30 | problem | web-frontend | warning | Retrying search request (attempt 2/3) (#10) |\n| 2026-10-09T09:08:00Z | -0:07:00 | problem | mobile-bff | error | Retries exhausted for GET /search (#11) |\n| 2026-10-09T09:10:00Z | -0:05:00 | alert | search-api | critical | ALERT SearchApiLatency: p99 > 3 s for 5m (#12) |\n| 2026-10-09T09:20:00Z | +0:05:00 | rollback | search-api | warning | Rollback search-api v5.2.0 -> v5.1.9 (#13) |\n| 2026-10-09T09:24:00Z | +0:09:00 | problem | search-api | error | Timeout calling search-index after 2000 ms (#14) |\n| 2026-10-09T09:26:00Z | +0:11:00 | problem | mobile-bff | warning | Retrying GET /search (attempt 2/5) (#15) |\n| 2026-10-09T09:30:00Z | +0:15:00 | change | mobile-bff | info | Feature flag search_retry_max lowered 5 -> 1 (#16) |\n| 2026-10-09T09:34:00Z | +0:19:00 | info | search-api | info | Request rate 1.1x baseline; p99 420 ms (#17) |\n",
+    "missing_information": [
+      "A baseline: metrics or logs from before the incident began."
+    ],
+    "observations": [
+      {
+        "event_ids": [],
+        "id": "obs-001",
+        "kind": "evidence_summary",
+        "statement": "17 events from 4 services between 2026-10-09T08:40:00Z and 2026-10-09T09:34:00Z; the incident was detected at 2026-10-09T09:15:00Z."
+      },
+      {
+        "event_ids": [
+          4,
+          5,
+          9,
+          11,
+          15
+        ],
+        "id": "obs-002",
+        "kind": "service_problems",
+        "statement": "mobile-bff reported 5 warning-or-higher events (1 error, 4 warning) between 2026-10-09T09:02:01Z and 2026-10-09T09:26:00Z."
+      },
+      {
+        "event_ids": [
+          1,
+          3,
+          7,
+          8,
+          12,
+          14
+        ],
+        "id": "obs-003",
+        "kind": "service_problems",
+        "statement": "search-api reported 6 warning-or-higher events (1 critical, 4 error, 1 warning) between 2026-10-09T08:40:00Z and 2026-10-09T09:24:00Z."
+      },
+      {
+        "event_ids": [
+          10
+        ],
+        "id": "obs-004",
+        "kind": "service_problems",
+        "statement": "web-frontend reported 1 warning-or-higher event (1 warning) between 2026-10-09T09:05:30Z and 2026-10-09T09:05:30Z."
+      },
+      {
+        "event_ids": [
+          2
+        ],
+        "id": "obs-005",
+        "kind": "change",
+        "statement": "Deployment DEP-2001 on search-api at 2026-10-09T08:55:00Z (before detection): Deploy search-api v5.2.0 to 100%"
+      },
+      {
+        "event_ids": [
+          13
+        ],
+        "id": "obs-006",
+        "kind": "rollback",
+        "statement": "Deployment DEP-2002 on search-api at 2026-10-09T09:20:00Z (after detection): Rollback search-api v5.2.0 -> v5.1.9"
+      },
+      {
+        "event_ids": [
+          16
+        ],
+        "id": "obs-007",
+        "kind": "change",
+        "statement": "Config change FLAG-77 on mobile-bff at 2026-10-09T09:30:00Z (after detection): Feature flag search_retry_max lowered 5 -> 1"
+      },
+      {
+        "event_ids": [
+          12
+        ],
+        "id": "obs-008",
+        "kind": "alert",
+        "statement": "Alert on search-api at 2026-10-09T09:10:00Z: ALERT SearchApiLatency: p99 > 3 s for 5m"
+      },
+      {
+        "event_ids": [
+          3,
+          8,
+          14
+        ],
+        "id": "obs-009",
+        "kind": "timeouts",
+        "statement": "search-api logged 3 timeout events."
+      },
+      {
+        "event_ids": [
+          4,
+          5,
+          9,
+          11,
+          15
+        ],
+        "id": "obs-010",
+        "kind": "retries",
+        "statement": "mobile-bff logged 5 retry events."
+      },
+      {
+        "event_ids": [
+          10
+        ],
+        "id": "obs-011",
+        "kind": "retries",
+        "statement": "web-frontend logged 1 retry event."
+      },
+      {
+        "event_ids": [
+          6
+        ],
+        "id": "obs-012",
+        "kind": "healthy_signal",
+        "statement": "search-index reported normal/healthy status at 2026-10-09T09:03:00Z: search-index healthy: p99 38 ms, CPU 31%"
+      },
+      {
+        "event_ids": [
+          3,
+          4,
+          5
+        ],
+        "id": "obs-013",
+        "kind": "trace",
+        "statement": "Request srch-1 links 3 events across mobile-bff, search-api."
+      },
+      {
+        "event_ids": [
+          8,
+          9,
+          11
+        ],
+        "id": "obs-014",
+        "kind": "trace",
+        "statement": "Request srch-2 links 3 events across mobile-bff, search-api."
+      },
+      {
+        "event_ids": [
+          14,
+          15
+        ],
+        "id": "obs-015",
+        "kind": "trace",
+        "statement": "Request srch-4 links 2 events across mobile-bff, search-api."
+      }
+    ],
+    "outcome": "hypotheses_ranked",
+    "suggested_checks": [
+      "Inspect retry policies (attempts, backoff, jitter, retry budget) in mobile-bff, web-frontend.",
+      "Compare request rate to search-api against its normal baseline during the incident.",
+      "Consider a circuit breaker or retry budget in front of search-api."
+    ],
+    "summary": "INC-0001: leading hypothesis (not confirmed) is 'Retry amplification against search-api' with score 80/100 (supported).",
+    "timeline": {
+      "entries": [
+        {
+          "correlation_id": null,
+          "event_id": 1,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "HTTP 500 on /search: index shard 7 unavailable",
+          "occurred_at": "2026-10-09T08:40:00Z",
+          "offset_seconds": -2100,
+          "service": "search-api",
+          "severity": "error"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 2,
+          "event_type": "deployment",
+          "marker": "change",
+          "message": "Deploy search-api v5.2.0 to 100%",
+          "occurred_at": "2026-10-09T08:55:00Z",
+          "offset_seconds": -1200,
+          "service": "search-api",
+          "severity": "info"
+        },
+        {
+          "correlation_id": "srch-1",
+          "event_id": 3,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Timeout calling search-index after 2000 ms",
+          "occurred_at": "2026-10-09T09:02:00Z",
+          "offset_seconds": -780,
+          "service": "search-api",
+          "severity": "error"
+        },
+        {
+          "correlation_id": "srch-1",
+          "event_id": 4,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Retrying GET /search (attempt 2/5)",
+          "occurred_at": "2026-10-09T09:02:01Z",
+          "offset_seconds": -779,
+          "service": "mobile-bff",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": "srch-1",
+          "event_id": 5,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Retrying GET /search (attempt 3/5)",
+          "occurred_at": "2026-10-09T09:02:03Z",
+          "offset_seconds": -777,
+          "service": "mobile-bff",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 6,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "search-index healthy: p99 38 ms, CPU 31%",
+          "occurred_at": "2026-10-09T09:03:00Z",
+          "offset_seconds": -720,
+          "service": "search-index",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 7,
+          "event_type": "metric",
+          "marker": "problem",
+          "message": "Request rate 4.2x baseline (8,400 rps)",
+          "occurred_at": "2026-10-09T09:04:00Z",
+          "offset_seconds": -660,
+          "service": "search-api",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": "srch-2",
+          "event_id": 8,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Timeout calling search-index after 2000 ms",
+          "occurred_at": "2026-10-09T09:04:58Z",
+          "offset_seconds": -602,
+          "service": "search-api",
+          "severity": "error"
+        },
+        {
+          "correlation_id": "srch-2",
+          "event_id": 9,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Retrying GET /search (attempt 4/5)",
+          "occurred_at": "2026-10-09T09:05:00Z",
+          "offset_seconds": -600,
+          "service": "mobile-bff",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": "srch-3",
+          "event_id": 10,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Retrying search request (attempt 2/3)",
+          "occurred_at": "2026-10-09T09:05:30Z",
+          "offset_seconds": -570,
+          "service": "web-frontend",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": "srch-2",
+          "event_id": 11,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Retries exhausted for GET /search",
+          "occurred_at": "2026-10-09T09:08:00Z",
+          "offset_seconds": -420,
+          "service": "mobile-bff",
+          "severity": "error"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 12,
+          "event_type": "alert",
+          "marker": "alert",
+          "message": "ALERT SearchApiLatency: p99 > 3 s for 5m",
+          "occurred_at": "2026-10-09T09:10:00Z",
+          "offset_seconds": -300,
+          "service": "search-api",
+          "severity": "critical"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 13,
+          "event_type": "deployment",
+          "marker": "rollback",
+          "message": "Rollback search-api v5.2.0 -> v5.1.9",
+          "occurred_at": "2026-10-09T09:20:00Z",
+          "offset_seconds": 300,
+          "service": "search-api",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": "srch-4",
+          "event_id": 14,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Timeout calling search-index after 2000 ms",
+          "occurred_at": "2026-10-09T09:24:00Z",
+          "offset_seconds": 540,
+          "service": "search-api",
+          "severity": "error"
+        },
+        {
+          "correlation_id": "srch-4",
+          "event_id": 15,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Retrying GET /search (attempt 2/5)",
+          "occurred_at": "2026-10-09T09:26:00Z",
+          "offset_seconds": 660,
+          "service": "mobile-bff",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 16,
+          "event_type": "config_change",
+          "marker": "change",
+          "message": "Feature flag search_retry_max lowered 5 -> 1",
+          "occurred_at": "2026-10-09T09:30:00Z",
+          "offset_seconds": 900,
+          "service": "mobile-bff",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 17,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "Request rate 1.1x baseline; p99 420 ms",
+          "occurred_at": "2026-10-09T09:34:00Z",
+          "offset_seconds": 1140,
+          "service": "search-api",
+          "severity": "info"
+        }
+      ],
+      "total_events": 17,
+      "truncated": false
+    }
+  },
+  "scenario": "conflicting_signals"
+}

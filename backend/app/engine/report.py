@@ -50,6 +50,9 @@ def build_summary(data: EngineInput, outcome: str, hypotheses: list[dict], reaso
     if outcome == "insufficient_evidence":
         first = reasons[0] if reasons else "the available signals are inadequate"
         return f"{ref}: insufficient evidence to rank a likely cause. {first}"
+    if outcome == "inconclusive":
+        first = reasons[0] if reasons else "the available telemetry is substantial but no known hypothesis qualified"
+        return f"{ref}: inconclusive. No hypothesis qualified for ranking. {first}"
     top = hypotheses[0]
     text = (
         f"{ref}: leading hypothesis (not confirmed) is '{top['title']}' with score {top['score']}/100 "
@@ -111,6 +114,21 @@ def render_markdown(report: dict) -> str:
         if h["related_hypotheses"]:
             lines.append(f"- Shares supporting evidence with: {', '.join(h['related_hypotheses'])} (possibly cause and mechanism of one failure chain).")
         lines.append("")
+    if report.get("inconclusive"):
+        details = report["inconclusive"]
+        lines += [
+            "## Inconclusive", "",
+            f"Problem telemetry: {details['problem_event_count']} warning-or-higher events; "
+            f"{details['error_event_count']} error-or-higher events.", "",
+            *[f"- {reason}" for reason in details["reasons"]], "",
+            "### Top messages", "",
+            *[
+                f"- {item['service']}: {item['message']} ({item['count']} events; "
+                f"{_refs_md(item['event_ids'])})"
+                for item in details["top_messages"]
+            ],
+            "",
+        ]
     if report["insufficient_evidence"]:
         lines += ["## Insufficient evidence", "", *[f"- {r}" for r in report["insufficient_evidence"]["reasons"]], ""]
     lines += ["## Missing information", "", *([f"- {m}" for m in report["missing_information"]] or ["- None identified."]), ""]

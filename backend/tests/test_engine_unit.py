@@ -206,7 +206,7 @@ def test_deployment_regression_full_support():
         ev(3, 2, "api", type="deployment", message="Promote api v2", ext="DEP-2", attrs=v2),
         ev(4, 4, "api", level="error", message="NPE", corr="r1", attrs=v2),
         ev(5, 4.1, "gateway", level="error", message="502 from upstream", corr="r1"),
-        ev(6, 20, "api", type="deployment", original_type="rollback", message="Rollback to v1", ext="DEP-3"),
+        ev(6, 20, "api", type="deployment", original_type="rollback", message="Rollback DEP-2 to v1", ext="DEP-3"),
         ev(7, 25, "api", type="metric", message="error rate 0.3%"),
         detected=8, primary="api",
     ))

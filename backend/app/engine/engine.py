@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import re
+from datetime import timedelta
 
 from app.engine import ENGINE_VERSION, signals
 from app.engine.correlation import correlate
@@ -13,6 +15,7 @@ from app.engine.rules import RULE_ORDER, RULES, Context
 from app.engine.scoring import MIN_PLAUSIBLE, rank_key, score_candidate
 
 INSUFFICIENT = "insufficient_evidence"
+INCONCLUSIVE = "inconclusive"
 RANKED = "hypotheses_ranked"
 
 
@@ -69,7 +72,51 @@ def _insufficiency_reasons(data: EngineInput, events, ranked) -> list[str]:
     return reasons
 
 
-def _missing_information(data: EngineInput, events, candidates) -> list[str]:
+def _inconclusive_details(events, hypotheses) -> dict:
+    """Explain why no hypothesis qualified and summarize all qualifying telemetry."""
+    problems = [event for event in events if signals.is_problem(event)]
+    errors = [event for event in problems if signals.is_error(event)]
+    services = sorted({event.service or "(no service)" for event in problems})
+    if len(services) == 1:
+        reasons = [f"{len(problems)} warning-or-higher events from {services[0]}."]
+    else:
+        reasons = [f"{len(problems)} warning-or-higher events across {', '.join(services)}."]
+
+    for hypothesis in hypotheses:
+        title = hypothesis["title"]
+        score = hypothesis["score"]
+        if hypothesis["status"] == "refuted":
+            reasons.append(f"Hypothesis '{title}' was excluded because it was refuted (score {score}/100).")
+        elif score < MIN_PLAUSIBLE:
+            reasons.append(
+                f"Hypothesis '{title}' did not meet the {MIN_PLAUSIBLE}/100 ranking threshold (score {score}/100)."
+            )
+    if not hypotheses:
+        reasons.append("No known hypothesis pattern matched the available evidence.")
+
+    groups: dict[tuple[str, str], dict] = {}
+    for event in problems:
+        service = event.service or "(no service)"
+        normalized = re.sub(r"\d+", "#", " ".join(event.message.split())).casefold()
+        key = (service, normalized)
+        if key not in groups:
+            groups[key] = {"service": service, "message": event.message, "event_ids": []}
+        groups[key]["event_ids"].append(event.id)
+    top_messages = [
+        {**group, "count": len(group["event_ids"])}
+        for (_, normalized), group in sorted(
+            groups.items(), key=lambda item: (-len(item[1]["event_ids"]), item[0][0], item[0][1])
+        )
+    ]
+    return {
+        "reasons": reasons,
+        "problem_event_count": len(problems),
+        "error_event_count": len(errors),
+        "top_messages": top_messages,
+    }
+
+
+def _missing_information(data: EngineInput, events, candidates, onset) -> list[str]:
     missing: list[str] = []
     primary = data.incident.primary_service
     detected = data.incident.detected_at
@@ -79,8 +126,8 @@ def _missing_information(data: EngineInput, events, candidates) -> list[str]:
         missing.append("Request/trace ids that link failures across services.")
     if primary and not any(e.service == primary and e.source_type == "metric" for e in events):
         missing.append(f"Error-rate and latency metrics for {primary}.")
-    onset = next((e.occurred_at for e in events if signals.is_problem(e)), detected)
-    if not any(e.occurred_at < onset and e.source_type in ("metric", "log") for e in events):
+    baseline_anchor = onset or detected
+    if not any(e.occurred_at < baseline_anchor and e.source_type in ("metric", "log") for e in events):
         missing.append("A baseline: metrics or logs from before the incident began.")
     if events and not any(signals.is_recovery(e) and e.occurred_at > detected for e in events):
         missing.append("Evidence showing whether and when the affected services recovered.")
@@ -109,12 +156,18 @@ def analyze(data: EngineInput) -> dict:
     known = tuple(sorted({e.service for e in events if e.service} | ({data.incident.primary_service} - {None})))
     correlations = correlate(events, known)
     problems = [e for e in events if signals.is_problem(e)]
+    onset_window_start = data.incident.detected_at - timedelta(hours=2)
+    onset_problems = [
+        event for event in problems
+        if onset_window_start <= event.occurred_at <= data.incident.detected_at
+    ]
+    excluded_onset_problems = [event for event in problems if event.occurred_at < onset_window_start]
     ctx = Context(
         incident=data.incident,
         events=events,
         known_services=known,
         correlations=correlations,
-        onset=problems[0].occurred_at if problems else None,
+        onset=onset_problems[0].occurred_at if onset_problems else None,
     )
 
     candidates = [candidate for rule in RULES for candidate in rule(ctx)]
@@ -150,12 +203,24 @@ def analyze(data: EngineInput) -> dict:
             other["key"] for other in plausible if other is not h and mine & set(other["supporting_event_ids"])
         ]
 
-    outcome = RANKED if plausible else INSUFFICIENT
-    reasons = _insufficiency_reasons(data, events, hypotheses) if outcome == INSUFFICIENT else []
+    problem_events = [event for event in events if signals.is_problem(event)]
+    error_events = [event for event in problem_events if signals.is_error(event)]
+    if plausible:
+        outcome = RANKED
+    elif len(problem_events) >= 3 and error_events:
+        outcome = INCONCLUSIVE
+    else:
+        outcome = INSUFFICIENT
+
+    inconclusive = _inconclusive_details(events, hypotheses) if outcome == INCONCLUSIVE else None
+    reasons = (
+        inconclusive["reasons"] if inconclusive else
+        _insufficiency_reasons(data, events, hypotheses) if outcome == INSUFFICIENT else []
+    )
     checks: list[str] = []
     for h in (plausible or hypotheses)[:3]:
         checks.extend(h["suggested_checks"])
-    if outcome == INSUFFICIENT:
+    if outcome in (INSUFFICIENT, INCONCLUSIVE):
         checks.extend(_general_checks(data, events))
 
     inc = data.incident
@@ -171,16 +236,23 @@ def analyze(data: EngineInput) -> dict:
             "detected_at": iso(inc.detected_at),
             "primary_service": inc.primary_service,
             "onset_at": iso(ctx.onset) if ctx.onset else None,
+            "onset_window_start": iso(onset_window_start),
         },
         "outcome": outcome,
         "summary": build_summary(data, outcome, hypotheses, reasons),
         "caveats": list(CAVEATS),
-        "observations": [o.to_dict() for o in build_observations(data, events, correlations)],
+        "observations": [
+            o.to_dict() for o in build_observations(
+                data, events, correlations, excluded_onset_problems, onset_window_start
+            )
+        ],
         "correlations": [g.to_dict() for g in correlations.groups],
         "call_edges": [e.to_dict() for e in correlations.edges],
         "hypotheses": hypotheses,
         "insufficient_evidence": {"reasons": reasons} if outcome == INSUFFICIENT else None,
-        "missing_information": _missing_information(data, events, candidates),
+        "inconclusive": inconclusive,
+        "missing_information": _missing_information(data, events, candidates, ctx.onset)
+        + (["No warning-or-higher telemetry within 2 hours before detection."] if not ctx.onset else []),
         "suggested_checks": list(dict.fromkeys(checks)),
         "timeline": build_timeline(data, events),
     }

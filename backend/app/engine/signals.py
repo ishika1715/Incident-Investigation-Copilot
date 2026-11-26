@@ -115,3 +115,55 @@ def mentioned_services(event: EventFact, known: tuple[str, ...]) -> tuple[str, .
     return tuple(
         name for name in known if name != event.service and _service_pattern(name).search(event.message)
     )
+
+
+# A comparison "A -> B" between standalone integers. Wrapped in a lookahead so overlapping
+# comparisons in a chain ("5 -> 1 -> 3") are all found. Integers touching letters, digits,
+# "_", "-" or "." on the left (and "-"/letters/digits/"_" or ".<digit>" on the right) are not
+# standalone, which rejects versions (1.2 -> 1.3), decimals (1.5) and negatives (-1).
+_COMPARISON_RE = re.compile(
+    r"(?=(?<![\w.\-])(\d+)\s*(?:->|→|=>|\bto\b)\s*(\d+)(?![\w\-]|\.\d))", re.IGNORECASE
+)
+_DECREASE_WORDS_RE = re.compile(r"\b(?:lower(?:ed)?|reduced?|decreased?|limit(?:ed)?|disabled?)\b", re.IGNORECASE)
+_INCREASE_WORDS_RE = re.compile(r"\b(?:raised?|increased?|enabled?)\b", re.IGNORECASE)
+
+
+def retry_change_direction(text: str) -> str:
+    """``"decrease"``, ``"increase"`` or ``"unknown"`` for a retry-setting change message.
+
+    1. Exactly one valid numeric comparison decides (equal values -> unknown).
+    2. Otherwise (no comparison, or an ambiguous chain/multiple comparisons) wording decides:
+       only decrease words -> decrease, only increase words -> increase, both or neither -> unknown.
+    Negation ("not reduced") is not understood.
+    """
+    comparisons = [(int(m.group(1)), int(m.group(2))) for m in _COMPARISON_RE.finditer(text)]
+    if len(comparisons) == 1:
+        before, after = comparisons[0]
+        if after < before:
+            return "decrease"
+        if after > before:
+            return "increase"
+        return "unknown"
+    decrease = bool(_DECREASE_WORDS_RE.search(text))
+    increase = bool(_INCREASE_WORDS_RE.search(text))
+    if decrease and not increase:
+        return "decrease"
+    if increase and not decrease:
+        return "increase"
+    return "unknown"
+
+
+def mentions_reference(text: str, reference: str) -> bool:
+    """Whole-token, case-insensitive match of an id such as ``CHG-4471`` (not ``CHG-44712`` or ``XCHG-4471``)."""
+    if not reference:
+        return False
+    pattern = rf"(?<![A-Za-z0-9_\-]){re.escape(reference)}(?![A-Za-z0-9_\-])"
+    return bool(re.search(pattern, text, re.IGNORECASE))
+
+
+def mentions_version(text: str, version: str) -> bool:
+    """Whole-token match of a version, optional ``v`` prefix (``v2.1`` yes; ``12.1``, ``2.1.5``, ``2.1-rc1`` no)."""
+    if not version:
+        return False
+    pattern = rf"(?<![A-Za-z0-9_.\-])v?{re.escape(version)}(?![A-Za-z0-9_\-]|\.\d)"
+    return bool(re.search(pattern, text, re.IGNORECASE))

@@ -1,0 +1,917 @@
+{
+  "engine_version": "1.2.0",
+  "result": {
+    "call_edges": [
+      {
+        "basis": "message_mention",
+        "callee": "payments-api",
+        "caller": "checkout-web",
+        "event_ids": [
+          39,
+          40,
+          41,
+          42
+        ]
+      },
+      {
+        "basis": "message_mention",
+        "callee": "payments-db",
+        "caller": "payments-api",
+        "event_ids": [
+          46
+        ]
+      }
+    ],
+    "caveats": [
+      "Observations restate imported evidence. Hypotheses are inferences produced by documented rules and must be verified by an engineer; the engine never confirms a root cause.",
+      "Events that merely happen close together in time are treated as correlation, never as proof of causation."
+    ],
+    "correlations": [
+      {
+        "basis": [
+          "explicit_id"
+        ],
+        "caveat": null,
+        "description": "Request pay-7f3a1 links 2 events across checkout-web, payments-api.",
+        "end": "2026-09-14T14:02:07Z",
+        "event_ids": [
+          40,
+          39
+        ],
+        "id": "trace:pay-7f3a1",
+        "kind": "trace",
+        "services": [
+          "checkout-web",
+          "payments-api"
+        ],
+        "start": "2026-09-14T14:02:05Z"
+      },
+      {
+        "basis": [
+          "explicit_id"
+        ],
+        "caveat": null,
+        "description": "Request pay-81c02 links 2 events across checkout-web, payments-api.",
+        "end": "2026-09-14T14:02:41Z",
+        "event_ids": [
+          41,
+          42
+        ],
+        "id": "trace:pay-81c02",
+        "kind": "trace",
+        "services": [
+          "checkout-web",
+          "payments-api"
+        ],
+        "start": "2026-09-14T14:02:40Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "event_type",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "2 warning-or-higher log events from checkout-web with no gap over 5 minutes.",
+        "end": "2026-09-14T14:02:41Z",
+        "event_ids": [
+          39,
+          42
+        ],
+        "id": "burst:checkout-web:log:1",
+        "kind": "service_burst",
+        "services": [
+          "checkout-web"
+        ],
+        "start": "2026-09-14T14:02:07Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "event_type",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "4 warning-or-higher log events from payments-api with no gap over 5 minutes.",
+        "end": "2026-09-14T14:04:20Z",
+        "event_ids": [
+          38,
+          40,
+          41,
+          46
+        ],
+        "id": "burst:payments-api:log:1",
+        "kind": "service_burst",
+        "services": [
+          "payments-api"
+        ],
+        "start": "2026-09-14T14:01:10Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "6 warning-or-higher events on payments-api within 30 minutes after change CHG-4471.",
+        "end": "2026-09-14T14:04:20Z",
+        "event_ids": [
+          37,
+          38,
+          40,
+          41,
+          44,
+          45,
+          46
+        ],
+        "id": "change:37",
+        "kind": "change_window",
+        "services": [
+          "payments-api"
+        ],
+        "start": "2026-09-14T14:00:30Z"
+      }
+    ],
+    "engine_version": "1.2.0",
+    "event_count": 18,
+    "evidence_digest": "5f5f535fba2d4403ed70d6964a7c32a0b5112550639f5f539d4a79bfaf4dfbd8",
+    "hypotheses": [
+      {
+        "confidence": 0.75,
+        "contradicting_event_ids": [],
+        "contradiction_points": 0,
+        "correlation_only": false,
+        "correlational_points": 0,
+        "corroborating_points": 75,
+        "evidence_links": [
+          {
+            "event_id": 38,
+            "rationale": "timeouts_name_dependency (+20): 3 timeout events from payments-api name payments-db (or its database wording) as the slow party. | repeated_timeouts (+10): Timeouts repeated 3 times, not a single blip.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 39,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on payments-db together with failures in other services.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 40,
+            "rationale": "timeouts_name_dependency (+20): 3 timeout events from payments-api name payments-db (or its database wording) as the slow party. | repeated_timeouts (+10): Timeouts repeated 3 times, not a single blip. | user_requests_fail_on_dependency (+15): Traced requests show the timeout on payments-db together with failures in other services.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 41,
+            "rationale": "timeouts_name_dependency (+20): 3 timeout events from payments-api name payments-db (or its database wording) as the slow party. | repeated_timeouts (+10): Timeouts repeated 3 times, not a single blip. | user_requests_fail_on_dependency (+15): Traced requests show the timeout on payments-db together with failures in other services.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 42,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on payments-db together with failures in other services.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 43,
+            "rationale": "dependency_reports_degradation (+20): payments-db's own telemetry shows degradation during the timeouts.",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 46,
+            "rationale": "circuit_breaker_opened (+10): A circuit breaker opened for payments-db.",
+            "relation": "supports",
+            "weight": 0.4
+          }
+        ],
+        "factors": [
+          {
+            "basis": "explicit_link",
+            "code": "timeouts_name_dependency",
+            "event_ids": [
+              38,
+              40,
+              41
+            ],
+            "explanation": "3 timeout events from payments-api name payments-db (or its database wording) as the slow party.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "repeated_timeouts",
+            "event_ids": [
+              38,
+              40,
+              41
+            ],
+            "explanation": "Timeouts repeated 3 times, not a single blip.",
+            "points": 10,
+            "relation": "supports"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "dependency_reports_degradation",
+            "event_ids": [
+              43
+            ],
+            "explanation": "payments-db's own telemetry shows degradation during the timeouts.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "circuit_breaker_opened",
+            "event_ids": [
+              46
+            ],
+            "explanation": "A circuit breaker opened for payments-db.",
+            "points": 10,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "user_requests_fail_on_dependency",
+            "event_ids": [
+              40,
+              39,
+              41,
+              42
+            ],
+            "explanation": "Traced requests show the timeout on payments-db together with failures in other services.",
+            "points": 15,
+            "relation": "supports"
+          }
+        ],
+        "key": "dependency_timeout:payments-db",
+        "notes": [],
+        "rank": 1,
+        "related_hypotheses": [
+          "deployment_regression:payments-api:37"
+        ],
+        "rule_id": "dependency_timeout",
+        "score": 75,
+        "statement": "payments-db became slow or unavailable, so calls from payments-api timed out and failed.",
+        "status": "supported",
+        "subject": "payments-db",
+        "suggested_checks": [
+          "Check payments-db saturation (connections in use, CPU, locks, slow queries) between 2026-09-14T13:56:10Z and 2026-09-14T14:07:40Z.",
+          "Review timeout and connection-pool settings in payments-api.",
+          "Look for changes to payments-db or its configuration shortly before 2026-09-14T14:01:10Z."
+        ],
+        "support_points": 75,
+        "supporting_event_ids": [
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          46
+        ],
+        "title": "Database timeouts: payments-db slow or unavailable to payments-api"
+      },
+      {
+        "confidence": 0.7,
+        "contradicting_event_ids": [],
+        "contradiction_points": 0,
+        "correlation_only": false,
+        "correlational_points": 30,
+        "corroborating_points": 40,
+        "evidence_links": [
+          {
+            "event_id": 37,
+            "rationale": "onset_follows_change (+10): The first warning-or-higher event (2026-09-14T14:01:10Z) came within 15 minutes after the change; timing alone is not proof.",
+            "relation": "supports",
+            "weight": 0.4
+          },
+          {
+            "event_id": 39,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in checkout-web share trace ids with failing payments-api events.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 40,
+            "rationale": "errors_increase_after_change (+20): 5 error events on payments-api over 30.00 min after the change (0.17/min) vs 0 over the 30.00 min before (0.00/min).",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 41,
+            "rationale": "errors_increase_after_change (+20): 5 error events on payments-api over 30.00 min after the change (0.17/min) vs 0 over the 30.00 min before (0.00/min).",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 42,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in checkout-web share trace ids with failing payments-api events.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 44,
+            "rationale": "errors_increase_after_change (+20): 5 error events on payments-api over 30.00 min after the change (0.17/min) vs 0 over the 30.00 min before (0.00/min).",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 45,
+            "rationale": "errors_increase_after_change (+20): 5 error events on payments-api over 30.00 min after the change (0.17/min) vs 0 over the 30.00 min before (0.00/min).",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 46,
+            "rationale": "errors_increase_after_change (+20): 5 error events on payments-api over 30.00 min after the change (0.17/min) vs 0 over the 30.00 min before (0.00/min).",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 50,
+            "rationale": "recovery_after_rollback (+25): After the rollback/revert at 2026-09-14T14:09:00Z, payments-api shows recovery signals and no further errors.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 52,
+            "rationale": "recovery_after_rollback (+25): After the rollback/revert at 2026-09-14T14:09:00Z, payments-api shows recovery signals and no further errors.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 53,
+            "rationale": "recovery_after_rollback (+25): After the rollback/revert at 2026-09-14T14:09:00Z, payments-api shows recovery signals and no further errors.",
+            "relation": "supports",
+            "weight": 1.0
+          }
+        ],
+        "factors": [
+          {
+            "basis": "service_identity",
+            "code": "errors_increase_after_change",
+            "event_ids": [
+              40,
+              41,
+              44,
+              45,
+              46
+            ],
+            "explanation": "5 error events on payments-api over 30.00 min after the change (0.17/min) vs 0 over the 30.00 min before (0.00/min).",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "temporal",
+            "code": "onset_follows_change",
+            "event_ids": [
+              37
+            ],
+            "explanation": "The first warning-or-higher event (2026-09-14T14:01:10Z) came within 15 minutes after the change; timing alone is not proof.",
+            "points": 10,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "caller_failures_traced_to_service",
+            "event_ids": [
+              39,
+              42
+            ],
+            "explanation": "Requests that failed in checkout-web share trace ids with failing payments-api events.",
+            "points": 15,
+            "relation": "supports"
+          },
+          {
+            "basis": "intervention",
+            "code": "recovery_after_rollback",
+            "event_ids": [
+              50,
+              52,
+              53
+            ],
+            "explanation": "After the rollback/revert at 2026-09-14T14:09:00Z, payments-api shows recovery signals and no further errors.",
+            "points": 25,
+            "relation": "supports"
+          }
+        ],
+        "key": "deployment_regression:payments-api:37",
+        "notes": [],
+        "rank": 2,
+        "related_hypotheses": [
+          "dependency_timeout:payments-db"
+        ],
+        "rule_id": "deployment_regression",
+        "score": 70,
+        "statement": "The config change CHG-4471 applied to payments-api at 2026-09-14T14:00:30Z introduced a fault that produced the observed failures.",
+        "status": "supported",
+        "subject": "payments-api",
+        "suggested_checks": [
+          "Compare payments-api error rate and latency for 30 minutes before and after CHG-4471, split by version or instance.",
+          "Review the diff of CHG-4471 for changes on the failing code paths.",
+          "Check whether the failures are confined to instances or requests that run the changed code/configuration."
+        ],
+        "support_points": 70,
+        "supporting_event_ids": [
+          37,
+          39,
+          40,
+          41,
+          42,
+          44,
+          45,
+          46,
+          50,
+          52,
+          53
+        ],
+        "title": "Regression introduced by config change CHG-4471 on payments-api"
+      },
+      {
+        "confidence": 0.35,
+        "contradicting_event_ids": [
+          38,
+          40,
+          41
+        ],
+        "contradiction_points": 20,
+        "correlation_only": false,
+        "correlational_points": 0,
+        "corroborating_points": 55,
+        "evidence_links": [
+          {
+            "event_id": 38,
+            "rationale": "dependency_is_itself_waiting (-20): payments-api is itself timing out on payments-db, so it more likely propagates the failure than originates it.",
+            "relation": "contradicts",
+            "weight": 0.8
+          },
+          {
+            "event_id": 39,
+            "rationale": "timeouts_name_dependency (+20): 2 timeout events from checkout-web name payments-api (or its database wording) as the slow party. | user_requests_fail_on_dependency (+15): Traced requests show the timeout on payments-api together with failures in other services.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 40,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on payments-api together with failures in other services. | dependency_is_itself_waiting (-20): payments-api is itself timing out on payments-db, so it more likely propagates the failure than originates it.",
+            "relation": "contradicts",
+            "weight": 0.2
+          },
+          {
+            "event_id": 41,
+            "rationale": "user_requests_fail_on_dependency (+15): Traced requests show the timeout on payments-api together with failures in other services. | dependency_is_itself_waiting (-20): payments-api is itself timing out on payments-db, so it more likely propagates the failure than originates it.",
+            "relation": "contradicts",
+            "weight": 0.2
+          },
+          {
+            "event_id": 42,
+            "rationale": "timeouts_name_dependency (+20): 2 timeout events from checkout-web name payments-api (or its database wording) as the slow party. | user_requests_fail_on_dependency (+15): Traced requests show the timeout on payments-api together with failures in other services.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 44,
+            "rationale": "dependency_reports_degradation (+20): payments-api's own telemetry shows degradation during the timeouts.",
+            "relation": "supports",
+            "weight": 0.8
+          },
+          {
+            "event_id": 45,
+            "rationale": "dependency_reports_degradation (+20): payments-api's own telemetry shows degradation during the timeouts.",
+            "relation": "supports",
+            "weight": 0.8
+          }
+        ],
+        "factors": [
+          {
+            "basis": "explicit_link",
+            "code": "timeouts_name_dependency",
+            "event_ids": [
+              39,
+              42
+            ],
+            "explanation": "2 timeout events from checkout-web name payments-api (or its database wording) as the slow party.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "dependency_reports_degradation",
+            "event_ids": [
+              44,
+              45
+            ],
+            "explanation": "payments-api's own telemetry shows degradation during the timeouts.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "user_requests_fail_on_dependency",
+            "event_ids": [
+              40,
+              39,
+              41,
+              42
+            ],
+            "explanation": "Traced requests show the timeout on payments-api together with failures in other services.",
+            "points": 15,
+            "relation": "supports"
+          },
+          {
+            "basis": "direct_observation",
+            "code": "dependency_is_itself_waiting",
+            "event_ids": [
+              38,
+              40,
+              41
+            ],
+            "explanation": "payments-api is itself timing out on payments-db, so it more likely propagates the failure than originates it.",
+            "points": -20,
+            "relation": "contradicts"
+          }
+        ],
+        "key": "dependency_timeout:payments-api",
+        "notes": [],
+        "rank": 3,
+        "related_hypotheses": [],
+        "rule_id": "dependency_timeout",
+        "score": 35,
+        "statement": "payments-api became slow or unavailable, so calls from checkout-web timed out and failed.",
+        "status": "proposed",
+        "subject": "payments-api",
+        "suggested_checks": [
+          "Check payments-api saturation (connections in use, CPU, locks, slow queries) between 2026-09-14T13:57:07Z and 2026-09-14T14:07:41Z.",
+          "Review timeout and connection-pool settings in checkout-web.",
+          "Look for changes to payments-api or its configuration shortly before 2026-09-14T14:02:07Z."
+        ],
+        "support_points": 55,
+        "supporting_event_ids": [
+          39,
+          42,
+          44,
+          45
+        ],
+        "title": "Dependency timeouts: payments-api slow or unavailable to checkout-web"
+      }
+    ],
+    "incident": {
+      "detected_at": "2026-09-14T14:06:00Z",
+      "id": 4,
+      "onset_at": "2026-09-14T14:01:10Z",
+      "onset_window_start": "2026-09-14T12:06:00Z",
+      "primary_service": "payments-api",
+      "reference": "INC-0004",
+      "severity": "sev1",
+      "title": "Checkout payments timing out"
+    },
+    "inconclusive": null,
+    "insufficient_evidence": null,
+    "markdown": "# Investigation report: INC-0004 Checkout payments timing out\n\n- Severity: sev1 | Detected: 2026-09-14T14:06:00Z | Primary service: payments-api\n- Outcome: **hypotheses ranked**\n- Engine 1.2.0, evidence digest `5f5f535fba2d…` (18 events)\n\n## Summary\n\nINC-0004: leading hypothesis (not confirmed) is 'Database timeouts: payments-db slow or unavailable to payments-api' with score 75/100 (supported). 'Regression introduced by config change CHG-4471 on payments-api' scores within 10 points (70), so both remain open.\n\n> Observations restate imported evidence. Hypotheses are inferences produced by documented rules and must be verified by an engineer; the engine never confirms a root cause.\n> Events that merely happen close together in time are treated as correlation, never as proof of causation.\n\n## Observations (from evidence)\n\n- 18 events from 4 services between 2026-09-14T13:50:00Z and 2026-09-14T14:15:00Z; the incident was detected at 2026-09-14T14:06:00Z.\n- checkout-web reported 3 warning-or-higher events (1 critical, 2 error) between 2026-09-14T14:02:07Z and 2026-09-14T14:05:00Z. (#39, #42, #47)\n- payments-api reported 6 warning-or-higher events (2 critical, 3 error, 1 warning) between 2026-09-14T14:01:10Z and 2026-09-14T14:04:20Z. (#38, #40, #41, #44, #45, #46)\n- payments-db reported 1 warning-or-higher event (1 warning) between 2026-09-14T14:03:00Z and 2026-09-14T14:03:00Z. (#43)\n- Config change CHG-4471 on payments-api at 2026-09-14T14:00:30Z (before detection): Config change CHG-4471 applied: db.pool.max_connections 200 -> 50 (#37)\n- Config change CHG-4472 on payments-api at 2026-09-14T14:09:00Z (after detection): Config change CHG-4472 applied: db.pool.max_connections 50 -> 200 (revert of CHG-4471) (#50)\n- Alert on payments-api at 2026-09-14T14:04:00Z: ALERT PaymentsApiHighErrorRate: 5xx rate 23% > 5% for 2m (#45)\n- Alert on checkout-web at 2026-09-14T14:05:00Z: ALERT CheckoutConversionDrop: conversions -64% vs 7-day baseline (#47)\n- checkout-web logged 2 timeout events. (#39, #42)\n- payments-api logged 3 timeout events. (#38, #40, #41)\n- payment-gateway-adapter reported normal/healthy status at 2026-09-14T14:06:00Z: Upstream card gateway latency normal (p99 310 ms) (#49)\n- 1 user or support report recorded. (#48)\n- Request pay-7f3a1 links 2 events across checkout-web, payments-api. (#40, #39)\n- Request pay-81c02 links 2 events across checkout-web, payments-api. (#41, #42)\n\n## Hypotheses (inferred, ranked)\n\n### 1. Database timeouts: payments-db slow or unavailable to payments-api\n\npayments-db became slow or unavailable, so calls from payments-api timed out and failed.\n\nScore **75/100** (confidence 0.75, status `supported`): +75 support (0 correlational, 75 corroborating), -0 contradicting.\n\n| Factor | Points | Basis | Explanation | Evidence |\n|---|---:|---|---|---|\n| timeouts_name_dependency | +20 | explicit_link | 3 timeout events from payments-api name payments-db (or its database wording) as the slow party. | (#38, #40, #41) |\n| repeated_timeouts | +10 | explicit_link | Timeouts repeated 3 times, not a single blip. | (#38, #40, #41) |\n| dependency_reports_degradation | +20 | direct_observation | payments-db's own telemetry shows degradation during the timeouts. | (#43) |\n| circuit_breaker_opened | +10 | explicit_link | A circuit breaker opened for payments-db. | (#46) |\n| user_requests_fail_on_dependency | +15 | explicit_link | Traced requests show the timeout on payments-db together with failures in other services. | (#40, #39, #41, #42) |\n\n- Shares supporting evidence with: deployment_regression:payments-api:37 (possibly cause and mechanism of one failure chain).\n\n### 2. Regression introduced by config change CHG-4471 on payments-api\n\nThe config change CHG-4471 applied to payments-api at 2026-09-14T14:00:30Z introduced a fault that produced the observed failures.\n\nScore **70/100** (confidence 0.70, status `supported`): +70 support (30 correlational, 40 corroborating), -0 contradicting.\n\n| Factor | Points | Basis | Explanation | Evidence |\n|---|---:|---|---|---|\n| errors_increase_after_change | +20 | service_identity | 5 error events on payments-api over 30.00 min after the change (0.17/min) vs 0 over the 30.00 min before (0.00/min). | (#40, #41, #44, #45, #46) |\n| onset_follows_change | +10 | temporal | The first warning-or-higher event (2026-09-14T14:01:10Z) came within 15 minutes after the change; timing alone is not proof. | (#37) |\n| caller_failures_traced_to_service | +15 | explicit_link | Requests that failed in checkout-web share trace ids with failing payments-api events. | (#39, #42) |\n| recovery_after_rollback | +25 | intervention | After the rollback/revert at 2026-09-14T14:09:00Z, payments-api shows recovery signals and no further errors. | (#50, #52, #53) |\n\n- Shares supporting evidence with: dependency_timeout:payments-db (possibly cause and mechanism of one failure chain).\n\n### 3. Dependency timeouts: payments-api slow or unavailable to checkout-web\n\npayments-api became slow or unavailable, so calls from checkout-web timed out and failed.\n\nScore **35/100** (confidence 0.35, status `proposed`): +55 support (0 correlational, 55 corroborating), -20 contradicting.\n\n| Factor | Points | Basis | Explanation | Evidence |\n|---|---:|---|---|---|\n| timeouts_name_dependency | +20 | explicit_link | 2 timeout events from checkout-web name payments-api (or its database wording) as the slow party. | (#39, #42) |\n| dependency_reports_degradation | +20 | direct_observation | payments-api's own telemetry shows degradation during the timeouts. | (#44, #45) |\n| user_requests_fail_on_dependency | +15 | explicit_link | Traced requests show the timeout on payments-api together with failures in other services. | (#40, #39, #41, #42) |\n| dependency_is_itself_waiting | -20 | direct_observation | payments-api is itself timing out on payments-db, so it more likely propagates the failure than originates it. | (#38, #40, #41) |\n\n\n## Missing information\n\n- No telemetry from payments-api in the 30 minutes before CHG-4471; the before/after comparison has no measured baseline.\n\n## Suggested diagnostic checks\n\n1. Check payments-db saturation (connections in use, CPU, locks, slow queries) between 2026-09-14T13:56:10Z and 2026-09-14T14:07:40Z.\n2. Review timeout and connection-pool settings in payments-api.\n3. Look for changes to payments-db or its configuration shortly before 2026-09-14T14:01:10Z.\n4. Compare payments-api error rate and latency for 30 minutes before and after CHG-4471, split by version or instance.\n5. Review the diff of CHG-4471 for changes on the failing code paths.\n6. Check whether the failures are confined to instances or requests that run the changed code/configuration.\n\n## Correlations\n\n- `trace:pay-7f3a1`: Request pay-7f3a1 links 2 events across checkout-web, payments-api.\n- `trace:pay-81c02`: Request pay-81c02 links 2 events across checkout-web, payments-api.\n- `burst:checkout-web:log:1`: 2 warning-or-higher log events from checkout-web with no gap over 5 minutes. _Grouped by time only; co-occurrence does not show that one event caused another._\n- `burst:payments-api:log:1`: 4 warning-or-higher log events from payments-api with no gap over 5 minutes. _Grouped by time only; co-occurrence does not show that one event caused another._\n- `change:37`: 6 warning-or-higher events on payments-api within 30 minutes after change CHG-4471. _Grouped by time only; co-occurrence does not show that one event caused another._\n\n## Timeline\n\n| Time (UTC) | Δ detection | Marker | Service | Severity | Message |\n|---|---:|---|---|---|---|\n| 2026-09-14T13:50:00Z | -0:16:00 | info | payments-db | info | Connection pool usage 62% (124/200), 0 waiters (#36) |\n| 2026-09-14T14:00:30Z | -0:05:30 | change | payments-api | info | Config change CHG-4471 applied: db.pool.max_connections 200 -> 50 (#37) |\n| 2026-09-14T14:01:10Z | -0:04:50 | problem | payments-api | warning | DB connection acquisition took 2400 ms (pool exhausted, waiters=31) (#38) |\n| 2026-09-14T14:02:05Z | -0:03:55 | problem | payments-api | error | Timeout acquiring DB connection after 5000 ms (#40) |\n| 2026-09-14T14:02:07Z | -0:03:53 | problem | checkout-web | error | POST /api/checkout failed: upstream payments-api timed out after 10s (#39) |\n| 2026-09-14T14:02:40Z | -0:03:20 | problem | payments-api | error | Timeout acquiring DB connection after 5000 ms (#41) |\n| 2026-09-14T14:02:41Z | -0:03:19 | problem | checkout-web | error | POST /api/checkout failed: upstream payments-api timed out after 10s (#42) |\n| 2026-09-14T14:03:00Z | -0:03:00 | problem | payments-db | warning | Connection pool usage 100% (50/50), 48 waiters (#43) |\n| 2026-09-14T14:03:30Z | -0:02:30 | problem | payments-api | critical | p99 latency 11.8 s (SLO 800 ms) (#44) |\n| 2026-09-14T14:04:00Z | -0:02:00 | alert | payments-api | critical | ALERT PaymentsApiHighErrorRate: 5xx rate 23% > 5% for 2m (#45) |\n| 2026-09-14T14:04:20Z | -0:01:40 | problem | payments-api | error | Circuit breaker OPEN for payments-db (#46) |\n| 2026-09-14T14:05:00Z | -0:01:00 | alert | checkout-web | critical | ALERT CheckoutConversionDrop: conversions -64% vs 7-day baseline (#47) |\n| 2026-09-14T14:05:30Z | -0:00:30 | user_report | checkout-web | warning | Support: 37 customer contacts about failed card payments in 10 minutes (#48) |\n| 2026-09-14T14:06:00Z | +0:00:00 | info | payment-gateway-adapter | info | Upstream card gateway latency normal (p99 310 ms) (#49) |\n| 2026-09-14T14:09:00Z | +0:03:00 | rollback | payments-api | info | Config change CHG-4472 applied: db.pool.max_connections 50 -> 200 (revert of CHG-4471) (#50) |\n| 2026-09-14T14:10:30Z | +0:04:30 | info | payments-db | info | Connection pool usage 71% (142/200), 0 waiters (#51) |\n| 2026-09-14T14:12:00Z | +0:06:00 | info | payments-api | info | p99 latency 640 ms (SLO 800 ms) (#52) |\n| 2026-09-14T14:15:00Z | +0:09:00 | info | payments-api | info | RESOLVED PaymentsApiHighErrorRate (#53) |\n",
+    "missing_information": [
+      "No telemetry from payments-api in the 30 minutes before CHG-4471; the before/after comparison has no measured baseline."
+    ],
+    "observations": [
+      {
+        "event_ids": [],
+        "id": "obs-001",
+        "kind": "evidence_summary",
+        "statement": "18 events from 4 services between 2026-09-14T13:50:00Z and 2026-09-14T14:15:00Z; the incident was detected at 2026-09-14T14:06:00Z."
+      },
+      {
+        "event_ids": [
+          39,
+          42,
+          47
+        ],
+        "id": "obs-002",
+        "kind": "service_problems",
+        "statement": "checkout-web reported 3 warning-or-higher events (1 critical, 2 error) between 2026-09-14T14:02:07Z and 2026-09-14T14:05:00Z."
+      },
+      {
+        "event_ids": [
+          38,
+          40,
+          41,
+          44,
+          45,
+          46
+        ],
+        "id": "obs-003",
+        "kind": "service_problems",
+        "statement": "payments-api reported 6 warning-or-higher events (2 critical, 3 error, 1 warning) between 2026-09-14T14:01:10Z and 2026-09-14T14:04:20Z."
+      },
+      {
+        "event_ids": [
+          43
+        ],
+        "id": "obs-004",
+        "kind": "service_problems",
+        "statement": "payments-db reported 1 warning-or-higher event (1 warning) between 2026-09-14T14:03:00Z and 2026-09-14T14:03:00Z."
+      },
+      {
+        "event_ids": [
+          37
+        ],
+        "id": "obs-005",
+        "kind": "change",
+        "statement": "Config change CHG-4471 on payments-api at 2026-09-14T14:00:30Z (before detection): Config change CHG-4471 applied: db.pool.max_connections 200 -> 50"
+      },
+      {
+        "event_ids": [
+          50
+        ],
+        "id": "obs-006",
+        "kind": "rollback",
+        "statement": "Config change CHG-4472 on payments-api at 2026-09-14T14:09:00Z (after detection): Config change CHG-4472 applied: db.pool.max_connections 50 -> 200 (revert of CHG-4471)"
+      },
+      {
+        "event_ids": [
+          45
+        ],
+        "id": "obs-007",
+        "kind": "alert",
+        "statement": "Alert on payments-api at 2026-09-14T14:04:00Z: ALERT PaymentsApiHighErrorRate: 5xx rate 23% > 5% for 2m"
+      },
+      {
+        "event_ids": [
+          47
+        ],
+        "id": "obs-008",
+        "kind": "alert",
+        "statement": "Alert on checkout-web at 2026-09-14T14:05:00Z: ALERT CheckoutConversionDrop: conversions -64% vs 7-day baseline"
+      },
+      {
+        "event_ids": [
+          39,
+          42
+        ],
+        "id": "obs-009",
+        "kind": "timeouts",
+        "statement": "checkout-web logged 2 timeout events."
+      },
+      {
+        "event_ids": [
+          38,
+          40,
+          41
+        ],
+        "id": "obs-010",
+        "kind": "timeouts",
+        "statement": "payments-api logged 3 timeout events."
+      },
+      {
+        "event_ids": [
+          49
+        ],
+        "id": "obs-011",
+        "kind": "healthy_signal",
+        "statement": "payment-gateway-adapter reported normal/healthy status at 2026-09-14T14:06:00Z: Upstream card gateway latency normal (p99 310 ms)"
+      },
+      {
+        "event_ids": [
+          48
+        ],
+        "id": "obs-012",
+        "kind": "user_reports",
+        "statement": "1 user or support report recorded."
+      },
+      {
+        "event_ids": [
+          40,
+          39
+        ],
+        "id": "obs-013",
+        "kind": "trace",
+        "statement": "Request pay-7f3a1 links 2 events across checkout-web, payments-api."
+      },
+      {
+        "event_ids": [
+          41,
+          42
+        ],
+        "id": "obs-014",
+        "kind": "trace",
+        "statement": "Request pay-81c02 links 2 events across checkout-web, payments-api."
+      }
+    ],
+    "outcome": "hypotheses_ranked",
+    "suggested_checks": [
+      "Check payments-db saturation (connections in use, CPU, locks, slow queries) between 2026-09-14T13:56:10Z and 2026-09-14T14:07:40Z.",
+      "Review timeout and connection-pool settings in payments-api.",
+      "Look for changes to payments-db or its configuration shortly before 2026-09-14T14:01:10Z.",
+      "Compare payments-api error rate and latency for 30 minutes before and after CHG-4471, split by version or instance.",
+      "Review the diff of CHG-4471 for changes on the failing code paths.",
+      "Check whether the failures are confined to instances or requests that run the changed code/configuration."
+    ],
+    "summary": "INC-0004: leading hypothesis (not confirmed) is 'Database timeouts: payments-db slow or unavailable to payments-api' with score 75/100 (supported). 'Regression introduced by config change CHG-4471 on payments-api' scores within 10 points (70), so both remain open.",
+    "timeline": {
+      "entries": [
+        {
+          "correlation_id": null,
+          "event_id": 36,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "Connection pool usage 62% (124/200), 0 waiters",
+          "occurred_at": "2026-09-14T13:50:00Z",
+          "offset_seconds": -960,
+          "service": "payments-db",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 37,
+          "event_type": "config_change",
+          "marker": "change",
+          "message": "Config change CHG-4471 applied: db.pool.max_connections 200 -> 50",
+          "occurred_at": "2026-09-14T14:00:30Z",
+          "offset_seconds": -330,
+          "service": "payments-api",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 38,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "DB connection acquisition took 2400 ms (pool exhausted, waiters=31)",
+          "occurred_at": "2026-09-14T14:01:10Z",
+          "offset_seconds": -290,
+          "service": "payments-api",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": "pay-7f3a1",
+          "event_id": 40,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Timeout acquiring DB connection after 5000 ms",
+          "occurred_at": "2026-09-14T14:02:05Z",
+          "offset_seconds": -235,
+          "service": "payments-api",
+          "severity": "error"
+        },
+        {
+          "correlation_id": "pay-7f3a1",
+          "event_id": 39,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "POST /api/checkout failed: upstream payments-api timed out after 10s",
+          "occurred_at": "2026-09-14T14:02:07Z",
+          "offset_seconds": -233,
+          "service": "checkout-web",
+          "severity": "error"
+        },
+        {
+          "correlation_id": "pay-81c02",
+          "event_id": 41,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Timeout acquiring DB connection after 5000 ms",
+          "occurred_at": "2026-09-14T14:02:40Z",
+          "offset_seconds": -200,
+          "service": "payments-api",
+          "severity": "error"
+        },
+        {
+          "correlation_id": "pay-81c02",
+          "event_id": 42,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "POST /api/checkout failed: upstream payments-api timed out after 10s",
+          "occurred_at": "2026-09-14T14:02:41Z",
+          "offset_seconds": -199,
+          "service": "checkout-web",
+          "severity": "error"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 43,
+          "event_type": "metric",
+          "marker": "problem",
+          "message": "Connection pool usage 100% (50/50), 48 waiters",
+          "occurred_at": "2026-09-14T14:03:00Z",
+          "offset_seconds": -180,
+          "service": "payments-db",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 44,
+          "event_type": "metric",
+          "marker": "problem",
+          "message": "p99 latency 11.8 s (SLO 800 ms)",
+          "occurred_at": "2026-09-14T14:03:30Z",
+          "offset_seconds": -150,
+          "service": "payments-api",
+          "severity": "critical"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 45,
+          "event_type": "alert",
+          "marker": "alert",
+          "message": "ALERT PaymentsApiHighErrorRate: 5xx rate 23% > 5% for 2m",
+          "occurred_at": "2026-09-14T14:04:00Z",
+          "offset_seconds": -120,
+          "service": "payments-api",
+          "severity": "critical"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 46,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "Circuit breaker OPEN for payments-db",
+          "occurred_at": "2026-09-14T14:04:20Z",
+          "offset_seconds": -100,
+          "service": "payments-api",
+          "severity": "error"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 47,
+          "event_type": "alert",
+          "marker": "alert",
+          "message": "ALERT CheckoutConversionDrop: conversions -64% vs 7-day baseline",
+          "occurred_at": "2026-09-14T14:05:00Z",
+          "offset_seconds": -60,
+          "service": "checkout-web",
+          "severity": "critical"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 48,
+          "event_type": "ticket",
+          "marker": "user_report",
+          "message": "Support: 37 customer contacts about failed card payments in 10 minutes",
+          "occurred_at": "2026-09-14T14:05:30Z",
+          "offset_seconds": -30,
+          "service": "checkout-web",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 49,
+          "event_type": "log",
+          "marker": "info",
+          "message": "Upstream card gateway latency normal (p99 310 ms)",
+          "occurred_at": "2026-09-14T14:06:00Z",
+          "offset_seconds": 0,
+          "service": "payment-gateway-adapter",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 50,
+          "event_type": "config_change",
+          "marker": "rollback",
+          "message": "Config change CHG-4472 applied: db.pool.max_connections 50 -> 200 (revert of CHG-4471)",
+          "occurred_at": "2026-09-14T14:09:00Z",
+          "offset_seconds": 180,
+          "service": "payments-api",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 51,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "Connection pool usage 71% (142/200), 0 waiters",
+          "occurred_at": "2026-09-14T14:10:30Z",
+          "offset_seconds": 270,
+          "service": "payments-db",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 52,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "p99 latency 640 ms (SLO 800 ms)",
+          "occurred_at": "2026-09-14T14:12:00Z",
+          "offset_seconds": 360,
+          "service": "payments-api",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 53,
+          "event_type": "alert",
+          "marker": "info",
+          "message": "RESOLVED PaymentsApiHighErrorRate",
+          "occurred_at": "2026-09-14T14:15:00Z",
+          "offset_seconds": 540,
+          "service": "payments-api",
+          "severity": "info"
+        }
+      ],
+      "total_events": 18,
+      "truncated": false
+    }
+  },
+  "scenario": "payment_timeouts"
+}

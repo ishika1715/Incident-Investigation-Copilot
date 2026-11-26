@@ -61,4 +61,5 @@ class ImportFormat(StrEnum):
 
 class AnalysisOutcome(StrEnum):
     HYPOTHESES_RANKED = "hypotheses_ranked"
+    INCONCLUSIVE = "inconclusive"
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"

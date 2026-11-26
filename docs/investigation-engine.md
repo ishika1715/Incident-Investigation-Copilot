@@ -1,4 +1,4 @@
-# Investigation engine (v1.0.0)
+# Investigation engine (v1.2.0)
 
 A deterministic, rule-based engine in `backend/app/engine/`. It uses **no LLM, AI service,
 embeddings, randomness, network access or wall-clock time**. Given the same evidence and the same
@@ -41,7 +41,7 @@ engine.py       orchestration, insufficient-evidence decision, digests
 |---|---|
 | problem | `log`/`metric`/`alert`/`other` at `warning` or above (tickets and changes excluded) |
 | error | as above at `error` or above |
-| onset | the first problem event |
+| onset | the earliest problem event in the inclusive interval from `detected_at - 2 hours` through `detected_at` |
 | change | `deployment` or `config_change` |
 | rollback | change whose original type is `rollback`, or message matches `roll back`/`rolled back`/`rollback`/`revert` |
 | timeout | problem event matching `timeout`, `time out`, `timed out`, `deadline exceeded`, `pool exhausted`, `connection acquisition took` |
@@ -77,23 +77,45 @@ Candidates: non-rollback changes with a service, from 2 h before to the moment o
 Changes after detection are treated as remediation. Changes to the same service with the same
 `version` attribute and ≤ 30 min apart form one candidate (e.g. canary + promotion).
 
+For a candidate (including a grouped rollout), the before window is `[first change - 30 min,
+first change)` and the after window is `(first change, last change + 30 min]`. The engine divides
+the service's error-event count in each window by that window's actual duration in minutes. The
+increase factor is added only when the unrounded after rate is strictly greater than the unrounded
+before rate; equal rates do not count as an increase. Explanations show each count, per-minute
+rate, and window duration to two decimal places. A missing same-service telemetry baseline in the
+before window is reported as missing information; that note does not itself change scores or
+factors. Baseline telemetry includes `log`, `metric`, `alert`, and `other` events at any severity,
+and excludes tickets and deployment/configuration-change records.
+
 | Factor | Points | Basis | Condition |
 |---|---:|---|---|
-| `errors_increase_after_change` | +20 | service_identity | more errors on the service in the 30 min after than in the 30 min before |
-| `onset_follows_change` | +10 | temporal | the incident's first problem event is ≤ 15 min after the change |
-| `errors_tagged_with_new_version` | +20 | explicit_link | error events carry `attributes.version` equal to the deployed version |
-| `caller_failures_traced_to_service` | +15 | explicit_link | callers' failures share trace ids with the service's events after the change |
-| `recovery_after_rollback` | +25 | intervention | after the last rollback/revert, recovery signals and no errors within 30 min |
+| `errors_increase_after_change` | +20 | service_identity | the service's error events per minute are strictly higher after than before the change; rates use the actual before/after window durations |
+| `onset_follows_change` | +10 | temporal | the bounded onset is ≤ 15 min after the change |
+| `errors_tagged_with_new_version` | +20 | explicit_link | error events **of the changed service**, inside the after window (first change → last change + 30 min), carry `attributes.version` equal to the deployed version |
+| `caller_failures_traced_to_service` | +15 | explicit_link | callers' failures share trace ids with **failing (warning+)** events of the service after the change |
+| `recovery_after_rollback` | +25 | intervention | after the last **matching** rollback/revert, recovery signals and no errors within 30 min |
 | `errors_before_change` | −20 | direct_observation | errors on the service in the 30 min before the change |
-| `errors_persist_after_rollback` | −25 | direct_observation | errors within 30 min after the last rollback/revert |
+| `errors_persist_after_rollback` | −25 | direct_observation | errors within 30 min after the last **matching** rollback/revert |
 | `no_errors_on_changed_service` | −15 | direct_observation | no errors on the service within 30 min after the change |
+
+**Rollback matching.** A rollback/revert on the service counts for a change only if its message
+names one of the change's reference ids (`event_id`, e.g. `CHG-4471`) or its deployed version, as a
+**whole token**: ids are matched case-insensitively and must not touch a letter, digit, `_` or
+`-` (`DEP-12` does not match `DEP-123`, `XDEP-12` or `DEP-12-hotfix`); versions may carry a
+`v` prefix and must not be part of a longer version (`2.1` does not match `12.1`, `2.10`, `2.1.5`,
+`2.1-rc1`, `build-2.1`). If the change has neither an id nor a version, any rollback on the same
+service counts and the explanation calls it *unidentified*. Rollbacks that do not match are not
+credited, and the missing information says so.
 
 ### `dependency_timeout`: a database or dependency was slow or unavailable
 
-Each timeout is attributed to the services its message names. Failing that, database wording maps
-it to known database services (`*-db`, `*-database`, …), preferring the caller's family
-(`payments-api` → `payments-db`), or to a virtual "`<caller> database`". Timeouts that name no
-dependency create no hypothesis. The window is the first to last attributed timeout, ± 5 min.
+Each timeout is attributed to the services its message names. Failing that, database wording is
+attributed to a real database service (`*-db`, `*-database`, …) **only when exactly one candidate
+exists**: the single database in the caller's family (`payments-api` → `payments-db`), or, if none
+shares the prefix, the only database service known. With zero or several candidates it goes to a
+virtual "`<caller> database`"; when several were possible, the missing information lists them. One
+timeout therefore never implicates several databases. Timeouts that name no dependency create no
+hypothesis. The window is the first to last attributed timeout, ± 5 min.
 
 | Factor | Points | Basis | Condition |
 |---|---:|---|---|
@@ -101,8 +123,8 @@ dependency create no hypothesis. The window is the first to last attributed time
 | `repeated_timeouts` | +10 | explicit_link | ≥ 3 such timeouts |
 | `multiple_callers_affected` | +10 | direct_observation | ≥ 2 distinct callers |
 | `dependency_reports_degradation` | +20 | direct_observation | the dependency's own warning+ metric/alert in the window |
-| `circuit_breaker_opened` | +10 | explicit_link | "circuit breaker open" naming it (or database wording for databases) |
-| `user_requests_fail_on_dependency` | +15 | explicit_link | a trace spanning ≥ 2 services includes an attributed timeout |
+| `circuit_breaker_opened` | +10 | explicit_link | "circuit breaker open" **inside the window**, naming it (for databases also: database wording logged by one of the callers) |
+| `user_requests_fail_on_dependency` | +15 | explicit_link | a trace contains an attributed timeout **and warning+ events from ≥ 2 services** |
 | `dependency_reports_healthy` | −25 | direct_observation | the dependency reports healthy/normal in the window |
 | `dependency_is_itself_waiting` | −20 | direct_observation | the dependency itself times out on something else (it propagates, not originates) |
 
@@ -118,8 +140,20 @@ service's callees in the same trace.
 | `multiple_clients_retrying` | +15 | direct_observation | ≥ 2 services retrying at the same time (± 10 min) |
 | `target_load_increased` | +20 | direct_observation | the target reports increased request load |
 | `retries_traced_to_target_failures` | +10 | explicit_link | retried requests share trace ids with target failures |
-| `recovery_after_retry_reduction` | +25 | intervention | after a retry-setting change, the target recovers with no errors within 30 min |
+| `recovery_after_retry_reduction` | +25 | intervention | after a retry-setting change **that reduces retries**, the target recovers with no errors within 30 min |
 | `retries_started_after_failures` | −10 | direct_observation | first retry is after onset (amplifier, not initiator) |
+
+**Retry-change direction.** A retry-setting change earns the intervention credit only if its
+direction is `decrease`:
+1. If the message contains **exactly one** valid numeric comparison `A -> B` (also `→`, `=>`,
+   `to`) between standalone integers, it decides: `B < A` decrease, `B > A` increase, `A = B`
+   unknown. Decimals, versions and negative numbers (`1.5`, `1.2 -> 1.3`, `-1`) are not valid
+   comparisons.
+2. Otherwise (no valid comparison, or several/chained ones such as `5 -> 1 -> 3`), wording decides:
+   only `lower(ed)`/`reduce(d)`/`decrease(d)`/`limit(ed)`/`disable(d)` → decrease; only
+   `raise(d)`/`increase(d)`/`enable(d)` → increase; both or neither → unknown.
+
+`increase` earns nothing; `unknown` earns nothing and is listed in the missing information.
 
 ## Scoring
 
@@ -148,27 +182,35 @@ shrank a DB pool, and the resulting DB timeouts).
 points decide `supports`/`contradicts`/`neutral`, and `weight = min(1, |net| / 25)`. The rationale
 lists each contributing factor and its points.
 
-## Insufficient evidence
+## Outcomes and evidence sufficiency
 
-The outcome is `insufficient_evidence` when **no hypothesis is plausible** (score ≥ 40 and not
-refuted). The result then lists explicit reasons, for example:
-* no warning-or-higher telemetry;
-* the best hypothesis fell below 40;
-* no trace ids;
-* no change records;
-* a quiet primary service;
-* mostly user reports.
+Outcome classification considers all imported qualifying problem telemetry, not only telemetry
+inside the separate two-hour onset window. Qualifying problem telemetry is a `log`, `metric`,
+`alert`, or `other` event at warning severity or higher. Tickets and deployment/configuration
+change records are excluded. Error telemetry uses the same event types at error severity or higher.
 
-General diagnostic checks are added. Low-scoring hypotheses remain visible as leads.
+The outcome is `hypotheses_ranked` when at least one hypothesis scores 40 or higher and is not
+refuted. If none qualifies, the outcome is `inconclusive` when there are at least three qualifying
+problem events and at least one qualifying error event. Otherwise, it is `insufficient_evidence`.
+The `inconclusive` details include `problem_event_count`, `error_event_count`, reasons, and
+deterministically grouped top messages. Explanations distinguish hypotheses below the score
+threshold from hypotheses excluded because they were refuted. Both non-ranked outcomes include
+general diagnostic checks; low-scoring hypotheses remain visible as leads.
 
 ## Report
 
 The structured report contains:
-* `incident`, `outcome`, `summary`, `caveats`;
+* `incident` (including `detected_at`, `onset_at`, and `onset_window_start`), `outcome`, `summary`, `caveats`;
 * `observations`, `correlations`, `call_edges`;
 * `hypotheses` (factors, links, checks);
-* `insufficient_evidence`, `missing_information`, `suggested_checks`;
+* `insufficient_evidence` or `inconclusive` details as applicable, `missing_information`, `suggested_checks`;
 * `timeline` (first 200 events, with markers and offsets from detection).
+
+`onset_window_start` is `detected_at - 2 hours`. If there is no qualifying problem event in the
+inclusive onset interval, `onset_at` is null and missing information says that no warning-or-higher
+telemetry was found within two hours before detection. Older qualifying problem events remain
+visible as a deterministic `excluded_from_onset` observation; they do not establish onset. The
+generic baseline check uses the bounded onset when present and `detected_at` when it is absent.
 
 The Markdown version renders the same data. Each analysis that produces a new run creates a new
 **draft** report version.
@@ -191,4 +233,5 @@ The Markdown version renders the same data. Each analysis that produces a new ru
 * Keyword patterns are English-only and conservative. Unusual wording yields no signal rather than
   a wrong one.
 * `trace_order` call edges assume the callee logs its failure before the caller.
+* Retry-direction wording ignores negation ("retries not reduced" reads as a decrease).
 * There is no service topology input; dependencies come only from messages and traces.

@@ -1,0 +1,117 @@
+{
+  "engine_version": "1.2.0",
+  "result": {
+    "call_edges": [],
+    "caveats": [
+      "Observations restate imported evidence. Hypotheses are inferences produced by documented rules and must be verified by an engineer; the engine never confirms a root cause.",
+      "Events that merely happen close together in time are treated as correlation, never as proof of causation."
+    ],
+    "correlations": [],
+    "engine_version": "1.2.0",
+    "event_count": 3,
+    "evidence_digest": "54d369cb3788f3298e9fc792abc91a31c01f76e539956a6e71e3677c1d928ea8",
+    "hypotheses": [],
+    "incident": {
+      "detected_at": "2026-10-07T08:30:00Z",
+      "id": 3,
+      "onset_at": null,
+      "onset_window_start": "2026-10-07T06:30:00Z",
+      "primary_service": "auth-service",
+      "reference": "INC-0003",
+      "severity": "sev3",
+      "title": "Intermittent slow logins reported by some users"
+    },
+    "inconclusive": null,
+    "insufficient_evidence": {
+      "reasons": [
+        "None of the 3 events is a warning-or-higher log, metric or alert.",
+        "No rule (deployment regression, dependency timeout, retry amplification) found matching signals.",
+        "No events carry request/trace ids, so failures cannot be linked across services.",
+        "No deployment or configuration-change records cover the incident.",
+        "The primary service auth-service has no warning-or-higher telemetry.",
+        "2 of 3 events are user/support reports, which describe symptoms, not causes."
+      ]
+    },
+    "markdown": "# Investigation report: INC-0003 Intermittent slow logins reported by some users\n\n- Severity: sev3 | Detected: 2026-10-07T08:30:00Z | Primary service: auth-service\n- Outcome: **insufficient evidence**\n- Engine 1.2.0, evidence digest `54d369cb3788…` (3 events)\n\n## Summary\n\nINC-0003: insufficient evidence to rank a likely cause. None of the 3 events is a warning-or-higher log, metric or alert.\n\n> Observations restate imported evidence. Hypotheses are inferences produced by documented rules and must be verified by an engineer; the engine never confirms a root cause.\n> Events that merely happen close together in time are treated as correlation, never as proof of causation.\n\n## Observations (from evidence)\n\n- 3 events from 1 service between 2026-10-07T08:12:00Z and 2026-10-07T08:28:00Z; the incident was detected at 2026-10-07T08:30:00Z.\n- auth-service reported normal/healthy status at 2026-10-07T08:28:00Z: Login p95 latency 410 ms (within normal range) (#35)\n- 2 user or support reports recorded. (#33, #34)\n\n## Hypotheses (inferred, ranked)\n\nNo rule produced a hypothesis from this evidence.\n## Insufficient evidence\n\n- None of the 3 events is a warning-or-higher log, metric or alert.\n- No rule (deployment regression, dependency timeout, retry amplification) found matching signals.\n- No events carry request/trace ids, so failures cannot be linked across services.\n- No deployment or configuration-change records cover the incident.\n- The primary service auth-service has no warning-or-higher telemetry.\n- 2 of 3 events are user/support reports, which describe symptoms, not causes.\n\n## Missing information\n\n- Deployment and configuration-change history for the affected services.\n- Request/trace ids that link failures across services.\n- Evidence showing whether and when the affected services recovered.\n- Which service, endpoint or region the user reports refer to, with timestamps or request ids.\n- No warning-or-higher telemetry within 2 hours before detection.\n\n## Suggested diagnostic checks\n\n1. Collect application logs and error/latency metrics for auth-service from one hour before to one hour after 2026-10-07T08:30:00Z.\n2. List deployments, feature-flag and configuration changes in the two hours before detection.\n3. Check dependencies of auth-service (databases, caches, identity providers, network) for errors in the same window.\n4. Ask reporters for exact times, request ids, client/network details or screenshots.\n\n## Correlations\n\n- None.\n\n## Timeline\n\n| Time (UTC) | Δ detection | Marker | Service | Severity | Message |\n|---|---:|---|---|---|---|\n| 2026-10-07T08:12:00Z | -0:18:00 | user_report | - | info | User report: login took about 20 seconds from the office network (#33) |\n| 2026-10-07T08:25:00Z | -0:05:00 | user_report | - | info | User report: login spinner hangs, then works on retry (#34) |\n| 2026-10-07T08:28:00Z | -0:02:00 | info | auth-service | info | Login p95 latency 410 ms (within normal range) (#35) |\n",
+    "missing_information": [
+      "Deployment and configuration-change history for the affected services.",
+      "Request/trace ids that link failures across services.",
+      "Evidence showing whether and when the affected services recovered.",
+      "Which service, endpoint or region the user reports refer to, with timestamps or request ids.",
+      "No warning-or-higher telemetry within 2 hours before detection."
+    ],
+    "observations": [
+      {
+        "event_ids": [],
+        "id": "obs-001",
+        "kind": "evidence_summary",
+        "statement": "3 events from 1 service between 2026-10-07T08:12:00Z and 2026-10-07T08:28:00Z; the incident was detected at 2026-10-07T08:30:00Z."
+      },
+      {
+        "event_ids": [
+          35
+        ],
+        "id": "obs-002",
+        "kind": "healthy_signal",
+        "statement": "auth-service reported normal/healthy status at 2026-10-07T08:28:00Z: Login p95 latency 410 ms (within normal range)"
+      },
+      {
+        "event_ids": [
+          33,
+          34
+        ],
+        "id": "obs-003",
+        "kind": "user_reports",
+        "statement": "2 user or support reports recorded."
+      }
+    ],
+    "outcome": "insufficient_evidence",
+    "suggested_checks": [
+      "Collect application logs and error/latency metrics for auth-service from one hour before to one hour after 2026-10-07T08:30:00Z.",
+      "List deployments, feature-flag and configuration changes in the two hours before detection.",
+      "Check dependencies of auth-service (databases, caches, identity providers, network) for errors in the same window.",
+      "Ask reporters for exact times, request ids, client/network details or screenshots."
+    ],
+    "summary": "INC-0003: insufficient evidence to rank a likely cause. None of the 3 events is a warning-or-higher log, metric or alert.",
+    "timeline": {
+      "entries": [
+        {
+          "correlation_id": null,
+          "event_id": 33,
+          "event_type": "ticket",
+          "marker": "user_report",
+          "message": "User report: login took about 20 seconds from the office network",
+          "occurred_at": "2026-10-07T08:12:00Z",
+          "offset_seconds": -1080,
+          "service": null,
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 34,
+          "event_type": "ticket",
+          "marker": "user_report",
+          "message": "User report: login spinner hangs, then works on retry",
+          "occurred_at": "2026-10-07T08:25:00Z",
+          "offset_seconds": -300,
+          "service": null,
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 35,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "Login p95 latency 410 ms (within normal range)",
+          "occurred_at": "2026-10-07T08:28:00Z",
+          "offset_seconds": -120,
+          "service": "auth-service",
+          "severity": "info"
+        }
+      ],
+      "total_events": 3,
+      "truncated": false
+    }
+  },
+  "scenario": "insufficient_evidence"
+}

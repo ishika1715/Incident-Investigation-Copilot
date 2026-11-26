@@ -30,7 +30,13 @@ def _refs(events, limit: int = 20) -> tuple[int, ...]:
     return tuple(e.id for e in events[:limit])
 
 
-def build_observations(data: EngineInput, events, correlations: Correlations) -> list[Observation]:
+def build_observations(
+    data: EngineInput,
+    events,
+    correlations: Correlations,
+    excluded_onset_events=(),
+    onset_window_start=None,
+) -> list[Observation]:
     found: list[tuple[str, str, tuple[int, ...]]] = []
     detected = data.incident.detected_at
 
@@ -44,6 +50,15 @@ def build_observations(data: EngineInput, events, correlations: Correlations) ->
         ))
     else:
         found.append(("evidence_summary", "No evidence events have been imported for this incident.", ()))
+
+    if excluded_onset_events and onset_window_start is not None:
+        excluded = sorted(excluded_onset_events, key=lambda event: (event.occurred_at, event.id))
+        found.append((
+            "excluded_from_onset",
+            f"{_n(len(excluded), 'warning-or-higher event')} before {iso(onset_window_start)} "
+            "were excluded from onset detection.",
+            _refs(excluded),
+        ))
 
     problems_by_service = defaultdict(list)
     for event in events:

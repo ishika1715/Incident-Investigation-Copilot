@@ -1,0 +1,620 @@
+{
+  "engine_version": "1.2.0",
+  "result": {
+    "call_edges": [
+      {
+        "basis": "message_mention",
+        "callee": "orders-service",
+        "caller": "api-gateway",
+        "event_ids": [
+          21,
+          22,
+          24,
+          25
+        ]
+      }
+    ],
+    "caveats": [
+      "Observations restate imported evidence. Hypotheses are inferences produced by documented rules and must be verified by an engineer; the engine never confirms a root cause.",
+      "Events that merely happen close together in time are treated as correlation, never as proof of causation."
+    ],
+    "correlations": [
+      {
+        "basis": [
+          "explicit_id"
+        ],
+        "caveat": null,
+        "description": "Request ord-a11 links 2 events across api-gateway, orders-service.",
+        "end": "2026-10-03T10:34:05Z",
+        "event_ids": [
+          21,
+          22
+        ],
+        "id": "trace:ord-a11",
+        "kind": "trace",
+        "services": [
+          "api-gateway",
+          "orders-service"
+        ],
+        "start": "2026-10-03T10:34:02Z"
+      },
+      {
+        "basis": [
+          "explicit_id"
+        ],
+        "caveat": null,
+        "description": "Request ord-b27 links 2 events across api-gateway, orders-service.",
+        "end": "2026-10-03T10:38:01Z",
+        "event_ids": [
+          24,
+          25
+        ],
+        "id": "trace:ord-b27",
+        "kind": "trace",
+        "services": [
+          "api-gateway",
+          "orders-service"
+        ],
+        "start": "2026-10-03T10:38:00Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "event_type",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "2 warning-or-higher log events from api-gateway with no gap over 5 minutes.",
+        "end": "2026-10-03T10:38:01Z",
+        "event_ids": [
+          22,
+          25
+        ],
+        "id": "burst:api-gateway:log:1",
+        "kind": "service_burst",
+        "services": [
+          "api-gateway"
+        ],
+        "start": "2026-10-03T10:34:05Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "event_type",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "2 warning-or-higher log events from orders-service with no gap over 5 minutes.",
+        "end": "2026-10-03T10:38:00Z",
+        "event_ids": [
+          21,
+          24
+        ],
+        "id": "burst:orders-service:log:1",
+        "kind": "service_burst",
+        "services": [
+          "orders-service"
+        ],
+        "start": "2026-10-03T10:34:02Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "event_type",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "2 warning-or-higher metric events from orders-service with no gap over 5 minutes.",
+        "end": "2026-10-03T10:39:00Z",
+        "event_ids": [
+          23,
+          26
+        ],
+        "id": "burst:orders-service:metric:1",
+        "kind": "service_burst",
+        "services": [
+          "orders-service"
+        ],
+        "start": "2026-10-03T10:36:00Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "5 warning-or-higher events on orders-service within 30 minutes after change DEP-1182.",
+        "end": "2026-10-03T10:40:00Z",
+        "event_ids": [
+          19,
+          21,
+          23,
+          24,
+          26,
+          27
+        ],
+        "id": "change:19",
+        "kind": "change_window",
+        "services": [
+          "orders-service"
+        ],
+        "start": "2026-10-03T10:30:00Z"
+      },
+      {
+        "basis": [
+          "service_identity",
+          "temporal_proximity"
+        ],
+        "caveat": "Grouped by time only; co-occurrence does not show that one event caused another.",
+        "description": "5 warning-or-higher events on orders-service within 30 minutes after change DEP-1183.",
+        "end": "2026-10-03T10:40:00Z",
+        "event_ids": [
+          20,
+          21,
+          23,
+          24,
+          26,
+          27
+        ],
+        "id": "change:20",
+        "kind": "change_window",
+        "services": [
+          "orders-service"
+        ],
+        "start": "2026-10-03T10:33:10Z"
+      }
+    ],
+    "engine_version": "1.2.0",
+    "event_count": 15,
+    "evidence_digest": "6de8807efcd7ac71d32b7fea07a787312b3805f3f32334e1a8e367083db50e04",
+    "hypotheses": [
+      {
+        "confidence": 0.9,
+        "contradicting_event_ids": [],
+        "contradiction_points": 0,
+        "correlation_only": false,
+        "correlational_points": 30,
+        "corroborating_points": 60,
+        "evidence_links": [
+          {
+            "event_id": 19,
+            "rationale": "onset_follows_change (+10): The first warning-or-higher event (2026-10-03T10:34:02Z) came within 15 minutes after the change; timing alone is not proof.",
+            "relation": "supports",
+            "weight": 0.4
+          },
+          {
+            "event_id": 21,
+            "rationale": "errors_increase_after_change (+20): 4 error events on orders-service over 33.17 min after the change (0.12/min) vs 0 over the 30.00 min before (0.00/min). | errors_tagged_with_new_version (+20): 4 error events are tagged with the deployed version 2.14.0.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 22,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in api-gateway share trace ids with failing orders-service events.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 24,
+            "rationale": "errors_increase_after_change (+20): 4 error events on orders-service over 33.17 min after the change (0.12/min) vs 0 over the 30.00 min before (0.00/min). | errors_tagged_with_new_version (+20): 4 error events are tagged with the deployed version 2.14.0.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 25,
+            "rationale": "caller_failures_traced_to_service (+15): Requests that failed in api-gateway share trace ids with failing orders-service events.",
+            "relation": "supports",
+            "weight": 0.6
+          },
+          {
+            "event_id": 26,
+            "rationale": "errors_increase_after_change (+20): 4 error events on orders-service over 33.17 min after the change (0.12/min) vs 0 over the 30.00 min before (0.00/min). | errors_tagged_with_new_version (+20): 4 error events are tagged with the deployed version 2.14.0.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 27,
+            "rationale": "errors_increase_after_change (+20): 4 error events on orders-service over 33.17 min after the change (0.12/min) vs 0 over the 30.00 min before (0.00/min). | errors_tagged_with_new_version (+20): 4 error events are tagged with the deployed version 2.14.0.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 29,
+            "rationale": "recovery_after_rollback (+25): After the rollback/revert at 2026-10-03T10:47:00Z, orders-service shows recovery signals and no further errors.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 31,
+            "rationale": "recovery_after_rollback (+25): After the rollback/revert at 2026-10-03T10:47:00Z, orders-service shows recovery signals and no further errors.",
+            "relation": "supports",
+            "weight": 1.0
+          },
+          {
+            "event_id": 32,
+            "rationale": "recovery_after_rollback (+25): After the rollback/revert at 2026-10-03T10:47:00Z, orders-service shows recovery signals and no further errors.",
+            "relation": "supports",
+            "weight": 1.0
+          }
+        ],
+        "factors": [
+          {
+            "basis": "service_identity",
+            "code": "errors_increase_after_change",
+            "event_ids": [
+              21,
+              24,
+              26,
+              27
+            ],
+            "explanation": "4 error events on orders-service over 33.17 min after the change (0.12/min) vs 0 over the 30.00 min before (0.00/min).",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "temporal",
+            "code": "onset_follows_change",
+            "event_ids": [
+              19
+            ],
+            "explanation": "The first warning-or-higher event (2026-10-03T10:34:02Z) came within 15 minutes after the change; timing alone is not proof.",
+            "points": 10,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "errors_tagged_with_new_version",
+            "event_ids": [
+              21,
+              24,
+              26,
+              27
+            ],
+            "explanation": "4 error events are tagged with the deployed version 2.14.0.",
+            "points": 20,
+            "relation": "supports"
+          },
+          {
+            "basis": "explicit_link",
+            "code": "caller_failures_traced_to_service",
+            "event_ids": [
+              22,
+              25
+            ],
+            "explanation": "Requests that failed in api-gateway share trace ids with failing orders-service events.",
+            "points": 15,
+            "relation": "supports"
+          },
+          {
+            "basis": "intervention",
+            "code": "recovery_after_rollback",
+            "event_ids": [
+              29,
+              31,
+              32
+            ],
+            "explanation": "After the rollback/revert at 2026-10-03T10:47:00Z, orders-service shows recovery signals and no further errors.",
+            "points": 25,
+            "relation": "supports"
+          }
+        ],
+        "key": "deployment_regression:orders-service:19",
+        "notes": [],
+        "rank": 1,
+        "related_hypotheses": [],
+        "rule_id": "deployment_regression",
+        "score": 90,
+        "statement": "The deployment DEP-1182, DEP-1183 applied to orders-service at 2026-10-03T10:30:00Z introduced a fault that produced the observed failures.",
+        "status": "supported",
+        "subject": "orders-service",
+        "suggested_checks": [
+          "Compare orders-service error rate and latency for 30 minutes before and after DEP-1182, DEP-1183, split by version or instance.",
+          "Review the diff of DEP-1182, DEP-1183 (version 2.14.0) for changes on the failing code paths.",
+          "Check whether the failures are confined to instances or requests that run the changed code/configuration."
+        ],
+        "support_points": 90,
+        "supporting_event_ids": [
+          19,
+          21,
+          22,
+          24,
+          25,
+          26,
+          27,
+          29,
+          31,
+          32
+        ],
+        "title": "Regression introduced by deployment DEP-1182, DEP-1183 on orders-service"
+      }
+    ],
+    "incident": {
+      "detected_at": "2026-10-03T10:41:00Z",
+      "id": 2,
+      "onset_at": "2026-10-03T10:34:02Z",
+      "onset_window_start": "2026-10-03T08:41:00Z",
+      "primary_service": "orders-service",
+      "reference": "INC-0002",
+      "severity": "sev2",
+      "title": "Order placement errors after orders-service release"
+    },
+    "inconclusive": null,
+    "insufficient_evidence": null,
+    "markdown": "# Investigation report: INC-0002 Order placement errors after orders-service release\n\n- Severity: sev2 | Detected: 2026-10-03T10:41:00Z | Primary service: orders-service\n- Outcome: **hypotheses ranked**\n- Engine 1.2.0, evidence digest `6de8807efcd7…` (15 events)\n\n## Summary\n\nINC-0002: leading hypothesis (not confirmed) is 'Regression introduced by deployment DEP-1182, DEP-1183 on orders-service' with score 90/100 (supported).\n\n> Observations restate imported evidence. Hypotheses are inferences produced by documented rules and must be verified by an engineer; the engine never confirms a root cause.\n> Events that merely happen close together in time are treated as correlation, never as proof of causation.\n\n## Observations (from evidence)\n\n- 15 events from 3 services between 2026-10-03T10:20:00Z and 2026-10-03T10:55:00Z; the incident was detected at 2026-10-03T10:41:00Z.\n- api-gateway reported 2 warning-or-higher events (2 error) between 2026-10-03T10:34:05Z and 2026-10-03T10:38:01Z. (#22, #25)\n- orders-service reported 5 warning-or-higher events (1 critical, 3 error, 1 warning) between 2026-10-03T10:34:02Z and 2026-10-03T10:40:00Z. (#21, #23, #24, #26, #27)\n- Deployment DEP-1182 on orders-service at 2026-10-03T10:30:00Z (before detection): Deploy started: orders-service v2.14.0 (canary 10%) (#19)\n- Deployment DEP-1183 on orders-service at 2026-10-03T10:33:10Z (before detection): Canary promoted to 100%: orders-service v2.14.0 (#20)\n- Deployment DEP-1184 on orders-service at 2026-10-03T10:47:00Z (after detection): Rollback started: orders-service v2.14.0 -> v2.13.4 (#29)\n- Deployment DEP-1185 on orders-service at 2026-10-03T10:50:30Z (after detection): Rollback complete: v2.13.4 serving 100% of traffic (#30)\n- Alert on orders-service at 2026-10-03T10:40:00Z: ALERT OrdersHigh5xx: 5xx rate 12.6% > 2% for 3m (#27)\n- inventory-service reported normal/healthy status at 2026-10-03T10:42:00Z: Healthy: 5xx error rate 0.1%, p99 95 ms (#28)\n- Request ord-a11 links 2 events across api-gateway, orders-service. (#21, #22)\n- Request ord-b27 links 2 events across api-gateway, orders-service. (#24, #25)\n\n## Hypotheses (inferred, ranked)\n\n### 1. Regression introduced by deployment DEP-1182, DEP-1183 on orders-service\n\nThe deployment DEP-1182, DEP-1183 applied to orders-service at 2026-10-03T10:30:00Z introduced a fault that produced the observed failures.\n\nScore **90/100** (confidence 0.90, status `supported`): +90 support (30 correlational, 60 corroborating), -0 contradicting.\n\n| Factor | Points | Basis | Explanation | Evidence |\n|---|---:|---|---|---|\n| errors_increase_after_change | +20 | service_identity | 4 error events on orders-service over 33.17 min after the change (0.12/min) vs 0 over the 30.00 min before (0.00/min). | (#21, #24, #26, #27) |\n| onset_follows_change | +10 | temporal | The first warning-or-higher event (2026-10-03T10:34:02Z) came within 15 minutes after the change; timing alone is not proof. | (#19) |\n| errors_tagged_with_new_version | +20 | explicit_link | 4 error events are tagged with the deployed version 2.14.0. | (#21, #24, #26, #27) |\n| caller_failures_traced_to_service | +15 | explicit_link | Requests that failed in api-gateway share trace ids with failing orders-service events. | (#22, #25) |\n| recovery_after_rollback | +25 | intervention | After the rollback/revert at 2026-10-03T10:47:00Z, orders-service shows recovery signals and no further errors. | (#29, #31, #32) |\n\n\n## Missing information\n\n- None identified.\n\n## Suggested diagnostic checks\n\n1. Compare orders-service error rate and latency for 30 minutes before and after DEP-1182, DEP-1183, split by version or instance.\n2. Review the diff of DEP-1182, DEP-1183 (version 2.14.0) for changes on the failing code paths.\n3. Check whether the failures are confined to instances or requests that run the changed code/configuration.\n\n## Correlations\n\n- `trace:ord-a11`: Request ord-a11 links 2 events across api-gateway, orders-service.\n- `trace:ord-b27`: Request ord-b27 links 2 events across api-gateway, orders-service.\n- `burst:api-gateway:log:1`: 2 warning-or-higher log events from api-gateway with no gap over 5 minutes. _Grouped by time only; co-occurrence does not show that one event caused another._\n- `burst:orders-service:log:1`: 2 warning-or-higher log events from orders-service with no gap over 5 minutes. _Grouped by time only; co-occurrence does not show that one event caused another._\n- `burst:orders-service:metric:1`: 2 warning-or-higher metric events from orders-service with no gap over 5 minutes. _Grouped by time only; co-occurrence does not show that one event caused another._\n- `change:19`: 5 warning-or-higher events on orders-service within 30 minutes after change DEP-1182. _Grouped by time only; co-occurrence does not show that one event caused another._\n- `change:20`: 5 warning-or-higher events on orders-service within 30 minutes after change DEP-1183. _Grouped by time only; co-occurrence does not show that one event caused another._\n\n## Timeline\n\n| Time (UTC) | Δ detection | Marker | Service | Severity | Message |\n|---|---:|---|---|---|---|\n| 2026-10-03T10:20:00Z | -0:21:00 | info | orders-service | info | 5xx error rate 0.3% (#18) |\n| 2026-10-03T10:30:00Z | -0:11:00 | change | orders-service | info | Deploy started: orders-service v2.14.0 (canary 10%) (#19) |\n| 2026-10-03T10:33:10Z | -0:07:50 | change | orders-service | info | Canary promoted to 100%: orders-service v2.14.0 (#20) |\n| 2026-10-03T10:34:02Z | -0:06:58 | problem | orders-service | error | NullPointerException in DiscountCalculator.apply (promo_code=null) (#21) |\n| 2026-10-03T10:34:05Z | -0:06:55 | problem | api-gateway | error | 502 from orders-service for POST /orders (#22) |\n| 2026-10-03T10:36:00Z | -0:05:00 | problem | orders-service | warning | 5xx error rate 4.8% (#23) |\n| 2026-10-03T10:38:00Z | -0:03:00 | problem | orders-service | error | NullPointerException in DiscountCalculator.apply (promo_code=null) (#24) |\n| 2026-10-03T10:38:01Z | -0:02:59 | problem | api-gateway | error | 502 from orders-service for POST /orders (#25) |\n| 2026-10-03T10:39:00Z | -0:02:00 | problem | orders-service | error | 5xx error rate 12.6% (#26) |\n| 2026-10-03T10:40:00Z | -0:01:00 | alert | orders-service | critical | ALERT OrdersHigh5xx: 5xx rate 12.6% > 2% for 3m (#27) |\n| 2026-10-03T10:42:00Z | +0:01:00 | info | inventory-service | info | Healthy: 5xx error rate 0.1%, p99 95 ms (#28) |\n| 2026-10-03T10:47:00Z | +0:06:00 | rollback | orders-service | warning | Rollback started: orders-service v2.14.0 -> v2.13.4 (#29) |\n| 2026-10-03T10:50:30Z | +0:09:30 | rollback | orders-service | info | Rollback complete: v2.13.4 serving 100% of traffic (#30) |\n| 2026-10-03T10:53:00Z | +0:12:00 | info | orders-service | info | 5xx error rate 0.4% (#31) |\n| 2026-10-03T10:55:00Z | +0:14:00 | info | orders-service | info | RESOLVED OrdersHigh5xx (#32) |\n",
+    "missing_information": [],
+    "observations": [
+      {
+        "event_ids": [],
+        "id": "obs-001",
+        "kind": "evidence_summary",
+        "statement": "15 events from 3 services between 2026-10-03T10:20:00Z and 2026-10-03T10:55:00Z; the incident was detected at 2026-10-03T10:41:00Z."
+      },
+      {
+        "event_ids": [
+          22,
+          25
+        ],
+        "id": "obs-002",
+        "kind": "service_problems",
+        "statement": "api-gateway reported 2 warning-or-higher events (2 error) between 2026-10-03T10:34:05Z and 2026-10-03T10:38:01Z."
+      },
+      {
+        "event_ids": [
+          21,
+          23,
+          24,
+          26,
+          27
+        ],
+        "id": "obs-003",
+        "kind": "service_problems",
+        "statement": "orders-service reported 5 warning-or-higher events (1 critical, 3 error, 1 warning) between 2026-10-03T10:34:02Z and 2026-10-03T10:40:00Z."
+      },
+      {
+        "event_ids": [
+          19
+        ],
+        "id": "obs-004",
+        "kind": "change",
+        "statement": "Deployment DEP-1182 on orders-service at 2026-10-03T10:30:00Z (before detection): Deploy started: orders-service v2.14.0 (canary 10%)"
+      },
+      {
+        "event_ids": [
+          20
+        ],
+        "id": "obs-005",
+        "kind": "change",
+        "statement": "Deployment DEP-1183 on orders-service at 2026-10-03T10:33:10Z (before detection): Canary promoted to 100%: orders-service v2.14.0"
+      },
+      {
+        "event_ids": [
+          29
+        ],
+        "id": "obs-006",
+        "kind": "rollback",
+        "statement": "Deployment DEP-1184 on orders-service at 2026-10-03T10:47:00Z (after detection): Rollback started: orders-service v2.14.0 -> v2.13.4"
+      },
+      {
+        "event_ids": [
+          30
+        ],
+        "id": "obs-007",
+        "kind": "rollback",
+        "statement": "Deployment DEP-1185 on orders-service at 2026-10-03T10:50:30Z (after detection): Rollback complete: v2.13.4 serving 100% of traffic"
+      },
+      {
+        "event_ids": [
+          27
+        ],
+        "id": "obs-008",
+        "kind": "alert",
+        "statement": "Alert on orders-service at 2026-10-03T10:40:00Z: ALERT OrdersHigh5xx: 5xx rate 12.6% > 2% for 3m"
+      },
+      {
+        "event_ids": [
+          28
+        ],
+        "id": "obs-009",
+        "kind": "healthy_signal",
+        "statement": "inventory-service reported normal/healthy status at 2026-10-03T10:42:00Z: Healthy: 5xx error rate 0.1%, p99 95 ms"
+      },
+      {
+        "event_ids": [
+          21,
+          22
+        ],
+        "id": "obs-010",
+        "kind": "trace",
+        "statement": "Request ord-a11 links 2 events across api-gateway, orders-service."
+      },
+      {
+        "event_ids": [
+          24,
+          25
+        ],
+        "id": "obs-011",
+        "kind": "trace",
+        "statement": "Request ord-b27 links 2 events across api-gateway, orders-service."
+      }
+    ],
+    "outcome": "hypotheses_ranked",
+    "suggested_checks": [
+      "Compare orders-service error rate and latency for 30 minutes before and after DEP-1182, DEP-1183, split by version or instance.",
+      "Review the diff of DEP-1182, DEP-1183 (version 2.14.0) for changes on the failing code paths.",
+      "Check whether the failures are confined to instances or requests that run the changed code/configuration."
+    ],
+    "summary": "INC-0002: leading hypothesis (not confirmed) is 'Regression introduced by deployment DEP-1182, DEP-1183 on orders-service' with score 90/100 (supported).",
+    "timeline": {
+      "entries": [
+        {
+          "correlation_id": null,
+          "event_id": 18,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "5xx error rate 0.3%",
+          "occurred_at": "2026-10-03T10:20:00Z",
+          "offset_seconds": -1260,
+          "service": "orders-service",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 19,
+          "event_type": "deployment",
+          "marker": "change",
+          "message": "Deploy started: orders-service v2.14.0 (canary 10%)",
+          "occurred_at": "2026-10-03T10:30:00Z",
+          "offset_seconds": -660,
+          "service": "orders-service",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 20,
+          "event_type": "deployment",
+          "marker": "change",
+          "message": "Canary promoted to 100%: orders-service v2.14.0",
+          "occurred_at": "2026-10-03T10:33:10Z",
+          "offset_seconds": -470,
+          "service": "orders-service",
+          "severity": "info"
+        },
+        {
+          "correlation_id": "ord-a11",
+          "event_id": 21,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "NullPointerException in DiscountCalculator.apply (promo_code=null)",
+          "occurred_at": "2026-10-03T10:34:02Z",
+          "offset_seconds": -418,
+          "service": "orders-service",
+          "severity": "error"
+        },
+        {
+          "correlation_id": "ord-a11",
+          "event_id": 22,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "502 from orders-service for POST /orders",
+          "occurred_at": "2026-10-03T10:34:05Z",
+          "offset_seconds": -415,
+          "service": "api-gateway",
+          "severity": "error"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 23,
+          "event_type": "metric",
+          "marker": "problem",
+          "message": "5xx error rate 4.8%",
+          "occurred_at": "2026-10-03T10:36:00Z",
+          "offset_seconds": -300,
+          "service": "orders-service",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": "ord-b27",
+          "event_id": 24,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "NullPointerException in DiscountCalculator.apply (promo_code=null)",
+          "occurred_at": "2026-10-03T10:38:00Z",
+          "offset_seconds": -180,
+          "service": "orders-service",
+          "severity": "error"
+        },
+        {
+          "correlation_id": "ord-b27",
+          "event_id": 25,
+          "event_type": "log",
+          "marker": "problem",
+          "message": "502 from orders-service for POST /orders",
+          "occurred_at": "2026-10-03T10:38:01Z",
+          "offset_seconds": -179,
+          "service": "api-gateway",
+          "severity": "error"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 26,
+          "event_type": "metric",
+          "marker": "problem",
+          "message": "5xx error rate 12.6%",
+          "occurred_at": "2026-10-03T10:39:00Z",
+          "offset_seconds": -120,
+          "service": "orders-service",
+          "severity": "error"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 27,
+          "event_type": "alert",
+          "marker": "alert",
+          "message": "ALERT OrdersHigh5xx: 5xx rate 12.6% > 2% for 3m",
+          "occurred_at": "2026-10-03T10:40:00Z",
+          "offset_seconds": -60,
+          "service": "orders-service",
+          "severity": "critical"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 28,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "Healthy: 5xx error rate 0.1%, p99 95 ms",
+          "occurred_at": "2026-10-03T10:42:00Z",
+          "offset_seconds": 60,
+          "service": "inventory-service",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 29,
+          "event_type": "deployment",
+          "marker": "rollback",
+          "message": "Rollback started: orders-service v2.14.0 -> v2.13.4",
+          "occurred_at": "2026-10-03T10:47:00Z",
+          "offset_seconds": 360,
+          "service": "orders-service",
+          "severity": "warning"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 30,
+          "event_type": "deployment",
+          "marker": "rollback",
+          "message": "Rollback complete: v2.13.4 serving 100% of traffic",
+          "occurred_at": "2026-10-03T10:50:30Z",
+          "offset_seconds": 570,
+          "service": "orders-service",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 31,
+          "event_type": "metric",
+          "marker": "info",
+          "message": "5xx error rate 0.4%",
+          "occurred_at": "2026-10-03T10:53:00Z",
+          "offset_seconds": 720,
+          "service": "orders-service",
+          "severity": "info"
+        },
+        {
+          "correlation_id": null,
+          "event_id": 32,
+          "event_type": "alert",
+          "marker": "info",
+          "message": "RESOLVED OrdersHigh5xx",
+          "occurred_at": "2026-10-03T10:55:00Z",
+          "offset_seconds": 840,
+          "service": "orders-service",
+          "severity": "info"
+        }
+      ],
+      "total_events": 15,
+      "truncated": false
+    }
+  },
+  "scenario": "deployment_errors"
+}

@@ -80,12 +80,20 @@ def deployment_regression(ctx: Context) -> list[Candidate]:
         before = _in_window(service_errors, first.occurred_at - CHANGE_WINDOW, first.occurred_at, include_start=True)
         before = [e for e in before if e.occurred_at < first.occurred_at]
         after = _in_window(service_errors, first.occurred_at, anchor.occurred_at + CHANGE_WINDOW)
+        before_duration = CHANGE_WINDOW
+        after_duration = anchor.occurred_at + CHANGE_WINDOW - first.occurred_at
+        before_rate = len(before) / before_duration.total_seconds() * 60
+        after_rate = len(after) / after_duration.total_seconds() * 60
         factors: list[Factor] = []
 
-        if after and len(after) > len(before):
+        if after_rate > before_rate:
+            before_minutes = before_duration.total_seconds() / 60
+            after_minutes = after_duration.total_seconds() / 60
             factors.append(Factor(
                 "errors_increase_after_change", 20, "service_identity",
-                f"{len(after)} error events on {service} in the 30 minutes after the change vs {len(before)} in the 30 minutes before.",
+                f"{len(after)} error events on {service} over {after_minutes:.2f} min after the change "
+                f"({after_rate:.2f}/min) vs {len(before)} over the {before_minutes:.2f} min before "
+                f"({before_rate:.2f}/min).",
                 refs(after),
             ))
         if not after:
@@ -100,18 +108,23 @@ def deployment_regression(ctx: Context) -> list[Candidate]:
                 (first.id,),
             ))
         if version:
-            matching = [e for e in ctx.events if signals.is_error(e) and _version(e) == version and e.occurred_at >= first.occurred_at]
+            # Only errors of the changed service itself, inside the same after-window.
+            matching = [e for e in after if _version(e) == version]
             if matching:
                 factors.append(Factor(
                     "errors_tagged_with_new_version", 20, "explicit_link",
                     f"{len(matching)} error events are tagged with the deployed version {version}.", refs(matching),
                 ))
         callers = set(ctx.correlations.callers_of(service))
-        service_event_ids = {e.id for e in ctx.events if e.service == service and e.occurred_at >= first.occurred_at}
+        # Traces must contain a failing (warning+) event of the changed service, as the explanation says.
+        service_problem_ids = {
+            e.id for e in ctx.events
+            if e.service == service and signals.is_problem(e) and e.occurred_at >= first.occurred_at
+        }
         caller_failures = sorted(
             {
                 e
-                for trace in ctx.correlations.traces_with(service_event_ids).values()
+                for trace in ctx.correlations.traces_with(service_problem_ids).values()
                 for e in trace
                 if e.service in callers and signals.is_problem(e) and e.occurred_at >= first.occurred_at
             },
@@ -130,29 +143,58 @@ def deployment_regression(ctx: Context) -> list[Candidate]:
                 refs(before),
             ))
 
-        rollbacks = [e for e in ctx.events if e.service == service and signals.is_rollback(e) and e.occurred_at > anchor.occurred_at]
+        # A rollback counts only if it names one of the change's ids or its version (whole tokens).
+        # Changes with neither identifier fall back to any rollback on the same service.
+        references = [e.external_id for e in group if e.external_id]
+        identified = bool(references or version)
+        service_rollbacks = [
+            e for e in ctx.events if e.service == service and signals.is_rollback(e) and e.occurred_at > anchor.occurred_at
+        ]
+        rollbacks = [
+            e for e in service_rollbacks
+            if not identified
+            or any(signals.mentions_reference(e.message, ref) for ref in references)
+            or (version is not None and signals.mentions_version(e.message, version))
+        ]
         if rollbacks:
             last = rollbacks[-1]
             window_end = last.occurred_at + CHANGE_WINDOW
             errors_after_rollback = _in_window(service_errors, last.occurred_at, window_end)
             recovery = [e for e in _in_window(ctx.events, last.occurred_at, window_end) if e.service == service and signals.is_recovery(e)]
             if errors_after_rollback:
+                where = f"the rollback/revert at {iso(last.occurred_at)}" if identified else f"an unidentified rollback/revert on {service} at {iso(last.occurred_at)}"
                 factors.append(Factor(
                     "errors_persist_after_rollback", -25, "direct_observation",
-                    f"{len(errors_after_rollback)} error events on {service} continued after the rollback/revert at {iso(last.occurred_at)}.",
+                    f"{len(errors_after_rollback)} error events on {service} continued after {where}.",
                     refs([*rollbacks, *errors_after_rollback]),
                 ))
             elif recovery:
+                where = f"the rollback/revert at {iso(last.occurred_at)}" if identified else f"an unidentified rollback/revert on {service} at {iso(last.occurred_at)}"
                 factors.append(Factor(
                     "recovery_after_rollback", 25, "intervention",
-                    f"After the rollback/revert at {iso(last.occurred_at)}, {service} shows recovery signals and no further errors.",
+                    f"After {where}, {service} shows recovery signals and no further errors.",
                     refs([*rollbacks, *recovery]),
                 ))
 
         missing = []
+        baseline_start = first.occurred_at - CHANGE_WINDOW
+        telemetry_types = {"log", "metric", "alert", "other"}
+        has_baseline = any(
+            event.service == service
+            and event.source_type in telemetry_types
+            and baseline_start <= event.occurred_at < first.occurred_at
+            for event in ctx.events
+        )
+        if not has_baseline:
+            missing.append(
+                f"No telemetry from {service} in the {CHANGE_WINDOW.total_seconds() / 60:g} minutes before {label}; "
+                "the before/after comparison has no measured baseline."
+            )
         if not version and kind == "deployment":
             missing.append(f"Deployment records for {service} have no version, so errors cannot be tied to the new build.")
-        if not rollbacks:
+        if not rollbacks and service_rollbacks:
+            missing.append(f"A rollback on {service} was recorded but does not reference {label}, so it was not credited.")
+        elif not rollbacks:
             missing.append(f"No rollback or revert of {label} was recorded, so the 'undo the change' test is unavailable.")
         candidates.append(Candidate(
             rule_id="deployment_regression",
@@ -174,26 +216,36 @@ def deployment_regression(ctx: Context) -> list[Candidate]:
 # --- database / dependency timeouts ---------------------------------------------------------
 
 
-def _timeout_targets(event: EventFact, ctx: Context) -> tuple[str, ...]:
+def _timeout_targets(event: EventFact, ctx: Context) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Return ``(targets, ambiguous_candidates)`` for a timeout event.
+
+    A database-worded timeout is attributed to a real database service only when exactly one
+    candidate exists (the single same-prefix database, else the only known database). Otherwise it
+    goes to the virtual ``"<caller> database"`` and the candidates are reported as ambiguous.
+    """
     named = signals.mentioned_services(event, ctx.known_services)
     if named:
-        return named
+        return named, ()
     if signals.is_database_related(event) and event.service:
         databases = [s for s in ctx.known_services if signals.is_database_service(s) and s != event.service]
         prefix = event.service.split("-")[0]
         same_family = [s for s in databases if s.split("-")[0] == prefix]
-        if same_family or databases:
-            return tuple(same_family or databases)
-        return (f"{event.service} database",)
-    return ()
+        candidates = same_family or databases
+        if len(candidates) == 1:
+            return (candidates[0],), ()
+        return (f"{event.service} database",), tuple(candidates)
+    return (), ()
 
 
 def dependency_timeout(ctx: Context) -> list[Candidate]:
     attributed: dict[str, list[EventFact]] = defaultdict(list)
+    ambiguous: dict[str, set[str]] = defaultdict(set)
     for event in ctx.events:
         if signals.is_timeout(event):
-            for target in _timeout_targets(event, ctx):
+            targets, candidates = _timeout_targets(event, ctx)
+            for target in targets:
                 attributed[target].append(event)
+                ambiguous[target].update(candidates)
 
     candidates = []
     for target, timeouts in sorted(attributed.items()):
@@ -218,21 +270,32 @@ def dependency_timeout(ctx: Context) -> list[Candidate]:
                 "dependency_reports_degradation", 20, "direct_observation",
                 f"{target}'s own telemetry shows degradation during the timeouts.", refs(degraded),
             ))
+        # Breakers count only inside the dependency window; database wording only from a caller.
         breakers = [
-            e for e in ctx.events
-            if signals.is_circuit_open(e) and (target in signals.mentioned_services(e, ctx.known_services) or (is_database and signals.is_database_related(e)))
+            e for e in _in_window(ctx.events, start, end, include_start=True)
+            if signals.is_circuit_open(e)
+            and (
+                target in signals.mentioned_services(e, ctx.known_services)
+                or (is_database and signals.is_database_related(e) and e.service in callers)
+            )
         ]
         if breakers:
             factors.append(Factor("circuit_breaker_opened", 10, "explicit_link", f"A circuit breaker opened for {target}.", refs(breakers)))
         timeout_ids = {e.id for e in timeouts}
+        # Qualifying traces contain an attributed timeout and warning+ events from >= 2 services.
         traced = sorted(
-            {e for trace in ctx.correlations.traces_with(timeout_ids).values() if len({x.service for x in trace if x.service}) >= 2 for e in trace},
+            {
+                e
+                for trace in ctx.correlations.traces_with(timeout_ids).values()
+                if len({x.service for x in trace if x.service and signals.is_problem(x)}) >= 2
+                for e in trace
+            },
             key=lambda e: (e.occurred_at, e.id),
         )
         if traced:
             factors.append(Factor(
                 "user_requests_fail_on_dependency", 15, "explicit_link",
-                f"Traced requests that failed end-to-end include a timeout on {target}.", refs(traced),
+                f"Traced requests show the timeout on {target} together with failures in other services.", refs(traced),
             ))
         healthy = [e for e in in_window if signals.is_healthy(e)]
         if healthy:
@@ -240,9 +303,9 @@ def dependency_timeout(ctx: Context) -> list[Candidate]:
                 "dependency_reports_healthy", -25, "direct_observation",
                 f"{target} reported healthy/normal status while callers were timing out on it.", refs(healthy),
             ))
-        propagating = [e for e in own_events if signals.is_timeout(e) and set(_timeout_targets(e, ctx)) - {target}]
+        propagating = [e for e in own_events if signals.is_timeout(e) and set(_timeout_targets(e, ctx)[0]) - {target}]
         if propagating:
-            upstream = sorted({t for e in propagating for t in _timeout_targets(e, ctx)} - {target})
+            upstream = sorted({t for e in propagating for t in _timeout_targets(e, ctx)[0]} - {target})
             factors.append(Factor(
                 "dependency_is_itself_waiting", -20, "direct_observation",
                 f"{target} is itself timing out on {', '.join(upstream)}, so it more likely propagates the failure than originates it.",
@@ -252,6 +315,12 @@ def dependency_timeout(ctx: Context) -> list[Candidate]:
         missing = []
         if not own_events:
             missing.append(f"No metrics or logs from {target} itself, so its health during the incident is unknown.")
+        if ambiguous[target]:
+            known = sorted(ambiguous[target])
+            missing.append(
+                f"Timeouts on {', '.join(callers)} mention a database, but {len(known)} database services are known "
+                f"({', '.join(known)}), so the engine can't tell which one."
+            )
         candidates.append(Candidate(
             rule_id="dependency_timeout",
             key=f"dependency_timeout:{target}",
@@ -344,8 +413,19 @@ def retry_amplification(ctx: Context) -> list[Candidate]:
                 "retries_traced_to_target_failures", 10, "explicit_link",
                 f"Retried requests share trace ids with failing {target} events.", refs([*target_retries, *traced]),
             ))
+        missing = []
         retry_changes = [e for e in ctx.events if signals.changes_retry_settings(e) and ctx.onset and e.occurred_at > ctx.onset]
         for change in retry_changes:
+            # Only a change that demonstrably reduces retries can earn the intervention credit.
+            direction = signals.retry_change_direction(change.message)
+            if direction == "unknown":
+                missing.append(
+                    f"Direction of retry-setting change {change.external_id or f'event {change.id}'} could not be "
+                    "determined; no intervention credit given."
+                )
+                continue
+            if direction != "decrease":
+                continue
             window_end = change.occurred_at + CHANGE_WINDOW
             later_errors = [e for e in _in_window(ctx.events, change.occurred_at, window_end) if e.service == target and signals.is_error(e)]
             recovered = [e for e in _in_window(ctx.events, change.occurred_at, window_end) if e.service == target and signals.is_recovery(e)]
@@ -363,7 +443,6 @@ def retry_amplification(ctx: Context) -> list[Candidate]:
                 (target_retries[0].id,),
             ))
 
-        missing = []
         if not load:
             missing.append(f"Request-rate metrics for {target}, needed to measure how much the retries multiplied load.")
         candidates.append(Candidate(

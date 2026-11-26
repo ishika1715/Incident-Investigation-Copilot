@@ -5,4 +5,4 @@ The engine works on plain dataclasses, so it is unit-testable without a database
 Bump ENGINE_VERSION whenever a rule, weight, threshold or output format changes.
 """
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.2.0"
