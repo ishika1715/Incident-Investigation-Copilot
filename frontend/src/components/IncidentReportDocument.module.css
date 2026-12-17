@@ -1,0 +1,72 @@
+.document {
+  --doc-surface: #100e10;
+  --doc-panel: #191416;
+  --doc-panel-raised: #21191c;
+  --doc-border: #402a30;
+  --doc-border-strong: #743740;
+  --doc-text: #f4edef;
+  --doc-muted: #bcaeb2;
+  --doc-accent: #e15d65;
+  min-width: 0;
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--doc-border);
+  border-radius: 10px;
+  background: radial-gradient(ellipse at top left, rgb(130 35 49 / 13%), transparent 43%), var(--doc-surface);
+  color: var(--doc-text);
+}
+.documentHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: start; padding-bottom: 16px; border-bottom: 1px solid var(--doc-border); }
+.eyebrow { margin: 0 0 6px; color: var(--doc-accent); font-size: 10px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.documentHeader h3 { margin: 0; font-size: clamp(17px, 2.5vw, 22px); line-height: 1.35; overflow-wrap: anywhere; }
+.reportBadges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.reportBadges span { padding: 4px 8px; border: 1px solid var(--doc-border-strong); border-radius: 999px; color: var(--doc-muted); font-size: 10px; text-transform: capitalize; }
+.dataGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 10px 14px; margin: 0; min-width: 0; }
+.dataGrid > div { min-width: 0; }
+.dataGrid dt { margin-bottom: 4px; color: var(--doc-muted); font-size: 9px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+.dataGrid dd { margin: 0; color: var(--doc-text); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.viewControls { display: flex; flex-wrap: wrap; gap: 7px; margin: 15px 0 10px; }
+.viewControls button, .markdownError button { padding: 7px 10px; border: 1px solid var(--doc-border); border-radius: 6px; background: var(--doc-panel); color: var(--doc-muted); font: inherit; font-size: 11px; cursor: pointer; }
+.viewControls button[aria-pressed="true"] { border-color: var(--doc-accent); background: var(--doc-panel-raised); color: var(--doc-text); }
+.viewControls button:focus-visible, .markdownError button:focus-visible { outline: 2px solid var(--doc-accent); outline-offset: 2px; }
+.contextLine { margin: 0 0 14px; color: var(--doc-muted); font-size: 11px; overflow-wrap: anywhere; }
+.structured { display: grid; gap: 11px; }
+.documentSection { min-width: 0; padding: 14px; border: 1px solid var(--doc-border); border-radius: 8px; background: var(--doc-panel); }
+.documentSection h4 { margin: 0 0 11px; color: var(--doc-text); font-size: 13px; }
+.documentSection h5 { margin: 0 0 9px; color: var(--doc-text); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.documentSection h6 { margin: 0 0 8px; color: var(--doc-muted); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; }
+.summary { margin: 12px 0 0; color: var(--doc-text); font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.textList { display: grid; gap: 6px; margin: 10px 0 0; padding-left: 19px; color: #ded5d8; font-size: 11px; line-height: 1.6; }
+.cardList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cardList > li, .hypothesis { min-width: 0; padding: 11px; border: 1px solid var(--doc-border); border-radius: 7px; background: var(--doc-panel-raised); }
+.cardList p, .hypothesis > p { margin: 7px 0; color: #e2d9dc; font-size: 11px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tag { display: inline-block; max-width: 100%; color: var(--doc-accent); font-size: 10px; font-weight: 650; overflow-wrap: anywhere; }
+.eventRefs { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; padding: 0; list-style: none; }
+.eventRefs li { padding: 3px 6px; border: 1px solid var(--doc-border); border-radius: 4px; color: var(--doc-muted); font-size: 9px; overflow-wrap: anywhere; }
+.caveat, .disclaimer { color: var(--doc-muted) !important; font-size: 10px !important; font-style: italic; }
+.relationship { color: var(--doc-text) !important; font-weight: 650; }
+.relationship span { padding: 0 6px; color: var(--doc-accent); }
+.hypothesisList { display: grid; gap: 9px; margin: 0; padding-left: 20px; }
+.hypothesisList > li { padding-left: 12px; }
+.hypothesis::marker { color: var(--doc-accent); font-weight: 700; }
+.subsection { margin-top: 12px; }
+.subsection > .cardList { margin-top: 6px; }
+.muted { color: var(--doc-muted); font-size: 11px; line-height: 1.55; }
+.recordedRootCause { margin-top: 12px; padding: 10px; border-left: 2px solid var(--doc-accent); background: rgb(130 35 49 / 10%); }
+.recordedRootCause strong { font-size: 10px; }
+.recordedRootCause p { margin: 5px 0 0; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.warning { padding: 9px; border-left: 2px solid #d89a55; background: rgb(216 154 85 / 9%); color: #e8c69f; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.timeline { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.timeline > li { min-width: 0; padding: 10px; border-left: 1px solid var(--doc-border-strong); background: var(--doc-panel-raised); }
+.timeline > li::marker { color: var(--doc-accent); }
+.timeline > li > p { margin: 8px 0 0; color: var(--doc-text); font-size: 11px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.markdownSection { min-width: 0; }
+.markdown { max-width: 100%; margin: 0; padding: 16px; border: 1px solid var(--doc-border); border-radius: 8px; background: #0c0a0b; color: var(--doc-text); font: 11px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.markdownError { padding: 12px; border: 1px solid var(--doc-border-strong); border-radius: 7px; color: var(--doc-muted); font-size: 11px; }
+.markdownError p { margin: 0 0 9px; overflow-wrap: anywhere; }
+
+@media (max-width: 680px) {
+  .document { padding: 14px; }
+  .documentHeader { grid-template-columns: minmax(0, 1fr); }
+  .dataGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr)); }
+  .documentSection { padding: 11px; }
+}

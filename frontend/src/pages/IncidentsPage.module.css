@@ -1,0 +1,28 @@
+.page { display: grid; gap: 22px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.eyebrow { margin: 0 0 8px; color: var(--color-accent); font-size: 10px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; }
+.header h1 { margin: 0; color: var(--color-text); font-size: clamp(27px, 4vw, 34px); letter-spacing: -.035em; }
+.description { margin: 9px 0 0; color: var(--color-muted); font-size: 13px; line-height: 1.6; }
+.createLink { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 39px; padding: 0 14px; border: 1px solid var(--color-accent); border-radius: 7px; background: var(--color-accent); color: var(--color-on-accent); font-size: 12px; font-weight: 650; text-decoration: none; }
+.success { margin: 0; padding: 13px 15px; border: 1px solid color-mix(in srgb, var(--color-success) 40%, var(--color-border)); border-radius: 9px; background: color-mix(in srgb, var(--color-success) 9%, var(--color-card)); color: var(--color-text); font-size: 12px; }
+.success strong { color: var(--color-success); }
+.results { min-width: 0; }
+.resultsHeader { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 4px 0 12px; }
+.resultsHeader h2 { margin: 0; color: var(--color-text); font-size: 15px; font-weight: 620; }
+.resultsHeader p { margin: 5px 0 0; color: var(--color-muted); font-size: 11px; }
+.fetching, .waiting { flex: none; color: var(--color-muted); font-size: 11px; white-space: nowrap; }
+.waiting { color: var(--color-accent); }
+.state, .errorState { padding: 34px 20px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-card); text-align: center; color: var(--color-muted); font-size: 13px; }
+.state h3 { margin: 0; color: var(--color-text); font-size: 14px; }
+.state p, .errorState p { margin: 8px 0 0; }
+.errorState { border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border)); color: var(--color-danger); }
+.errorState button { margin-top: 14px; padding: 7px 12px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-raised); color: var(--color-text); cursor: pointer; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 13px; color: var(--color-muted); font-size: 11px; }
+.pagination > div { display: flex; gap: 8px; }
+.pagination button { min-height: 34px; padding: 0 11px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-card); color: var(--color-text); font: inherit; cursor: pointer; }
+.pagination button:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 560px) {
+  .header { align-items: flex-start; flex-direction: column; }
+  .createLink { align-self: stretch; }
+}

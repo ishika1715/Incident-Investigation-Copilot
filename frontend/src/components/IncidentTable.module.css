@@ -1,0 +1,95 @@
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-card);
+}
+
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.table th {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  color: var(--color-text);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td { border-bottom: 0; }
+.table tbody tr:hover { background: color-mix(in srgb, var(--color-text) 3%, transparent); }
+
+.reference,
+.title,
+.summary {
+  display: block;
+}
+
+.referenceLink {
+  width: fit-content;
+  margin-bottom: 4px;
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.referenceLink:hover { color: var(--color-accent-pink); text-decoration: underline; }
+
+.title {
+  max-width: 310px;
+  color: var(--color-text);
+  font-weight: 560;
+}
+
+.summary {
+  max-width: 360px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.severity,
+.status {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 4px 8px;
+  color: var(--color-muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.sev1 { border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border)); color: var(--color-danger); }
+.sev2 { border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border)); color: var(--color-warning); }
+.sev3 { border-color: color-mix(in srgb, var(--color-accent-blue) 42%, var(--color-border)); color: var(--color-accent-blue); }
+.sev4 { color: var(--color-muted); }
+.muted { color: var(--color-muted); }
+
+.status {
+  border-color: color-mix(in srgb, var(--color-accent-pink) 36%, var(--color-border));
+  color: var(--color-accent-pink);
+}
+
+@media (max-width: 760px) {
+  .table th, .table td { padding-right: 12px; padding-left: 12px; }
+}

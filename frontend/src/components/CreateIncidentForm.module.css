@@ -1,0 +1,62 @@
+.panel {
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-card);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.heading h2 { margin: 0; color: var(--color-text); font-size: 17px; }
+.heading > p { margin: 5px 0 0; color: var(--color-muted); font-size: 11px; }
+.eyebrow { margin: 0 0 6px; color: var(--color-accent); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fields label { display: grid; gap: 7px; color: var(--color-muted); font-size: 11px; }
+.fields label > span b { color: var(--color-danger); }
+.wide { grid-column: 1 / -1; }
+
+.fields input,
+.fields select,
+.fields textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  outline: none;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+}
+
+.fields input, .fields select { min-height: 39px; }
+.fields textarea { resize: vertical; line-height: 1.5; }
+.fields input:focus-visible, .fields select:focus-visible, .fields textarea:focus-visible { border-color: var(--color-accent); }
+
+.actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+.submit { min-height: 39px; padding: 0 16px; border: 1px solid var(--color-accent); border-radius: 7px; background: var(--color-accent); color: var(--color-on-accent); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.submit:disabled { opacity: .65; cursor: wait; }
+.error { margin: 16px 0 0; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--color-danger) 45%, var(--color-border)); border-radius: 8px; background: color-mix(in srgb, var(--color-danger) 9%, var(--color-card)); color: var(--color-danger); font-size: 12px; }
+.error p { margin: 0 0 5px; }
+.error ul { margin: 5px 0 0; padding-left: 18px; }
+
+@media (max-width: 560px) {
+  .panel { padding: 17px; }
+  .heading { display: block; }
+  .fields { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+}
